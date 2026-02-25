@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Map Projections</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Map Projections</h1>
+
+
+
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(geographiclib)</span></code></pre></div>
+<p>This vignette covers the map projections available in geographiclib.
+Each projection has different properties making it suitable for
+different purposes.</p>
+<div id="contents" class="section level2">
+<h2>Contents</h2>
+<ul>
+<li><a href="#example-locations">Example Locations</a></li>
+<li><a href="#utmups---universal-transverse-mercator">UTM/UPS -
+Universal Transverse Mercator</a></li>
+<li><a href="#transverse-mercator-custom">Transverse Mercator
+(Custom)</a></li>
+<li><a href="#lambert-conformal-conic-lcc">Lambert Conformal Conic
+(LCC)</a></li>
+<li><a href="#albers-equal-area">Albers Equal Area</a></li>
+<li><a href="#polar-stereographic">Polar Stereographic</a></li>
+<li><a href="#azimuthal-equidistant">Azimuthal Equidistant</a></li>
+<li><a href="#cassini-soldner-projection">Cassini-Soldner
+Projection</a></li>
+<li><a href="#gnomonic-projection">Gnomonic Projection</a></li>
+<li><a href="#osgb---ordnance-survey-national-grid">OSGB - Ordnance
+Survey National Grid</a></li>
+<li><a href="#projection-comparison">Projection Comparison</a></li>
+<li><a href="#see-also">See Also</a></li>
+</ul>
+</div>
+<div id="example-locations" class="section level2">
+<h2>Example Locations</h2>
+<p>We’ll use a mix of Northern and Southern Hemisphere locations:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="co"># Australian cities</span></span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>australia <span class="ot">&lt;-</span> <span class="fu">cbind</span>(</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>  <span class="at">lon =</span> <span class="fu">c</span>(<span class="fl">151.21</span>, <span class="fl">144.96</span>, <span class="fl">153.02</span>, <span class="fl">115.86</span>, <span class="fl">138.60</span>),</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>  <span class="at">lat =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">33.87</span>, <span class="sc">-</span><span class="fl">37.81</span>, <span class="sc">-</span><span class="fl">27.47</span>, <span class="sc">-</span><span class="fl">31.95</span>, <span class="sc">-</span><span class="fl">34.93</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>)</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="fu">rownames</span>(australia) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;Sydney&quot;</span>, <span class="st">&quot;Melbourne&quot;</span>, <span class="st">&quot;Brisbane&quot;</span>, <span class="st">&quot;Perth&quot;</span>, <span class="st">&quot;Adelaide&quot;</span>)</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="co"># Antarctic stations</span></span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a>antarctic <span class="ot">&lt;-</span> <span class="fu">cbind</span>(</span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a>  <span class="at">lon =</span> <span class="fu">c</span>(<span class="fl">166.67</span>, <span class="fl">77.97</span>, <span class="fl">39.58</span>, <span class="sc">-</span><span class="fl">64.05</span>, <span class="dv">0</span>),</span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a>  <span class="at">lat =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">77.85</span>, <span class="sc">-</span><span class="fl">68.58</span>, <span class="sc">-</span><span class="fl">67.60</span>, <span class="sc">-</span><span class="fl">64.25</span>, <span class="sc">-</span><span class="dv">90</span>)</span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a>)</span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a><span class="fu">rownames</span>(antarctic) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;McMurdo&quot;</span>, <span class="st">&quot;Davis&quot;</span>, <span class="st">&quot;Mawson&quot;</span>, <span class="st">&quot;Palmer&quot;</span>, <span class="st">&quot;South Pole&quot;</span>)</span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a></span>
+<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a><span class="co"># World cities</span></span>
+<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a>world_pts <span class="ot">&lt;-</span> <span class="fu">cbind</span>(</span>
+<span id="cb2-17"><a href="#cb2-17" tabindex="-1"></a>  <span class="at">lon =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.13</span>, <span class="sc">-</span><span class="fl">74.01</span>, <span class="fl">139.69</span>, <span class="fl">151.21</span>, <span class="sc">-</span><span class="fl">43.17</span>),</span>
+<span id="cb2-18"><a href="#cb2-18" tabindex="-1"></a>  <span class="at">lat =</span> <span class="fu">c</span>(<span class="fl">51.51</span>, <span class="fl">40.71</span>, <span class="fl">35.69</span>, <span class="sc">-</span><span class="fl">33.87</span>, <span class="sc">-</span><span class="fl">22.91</span>)</span>
+<span id="cb2-19"><a href="#cb2-19" tabindex="-1"></a>)</span>
+<span id="cb2-20"><a href="#cb2-20" tabindex="-1"></a><span class="fu">rownames</span>(world_pts) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;London&quot;</span>, <span class="st">&quot;New York&quot;</span>, <span class="st">&quot;Tokyo&quot;</span>, <span class="st">&quot;Sydney&quot;</span>, <span class="st">&quot;Rio&quot;</span>)</span></code></pre></div>
+</div>
+<div id="utmups---universal-transverse-mercator" class="section level2">
+<h2>UTM/UPS - Universal Transverse Mercator</h2>
+<p>UTM divides the Earth into 60 zones, each 6 degrees wide. For polar
+regions (&gt;84N or &lt;80S), UPS (Universal Polar Stereographic) is
+used instead.</p>
+<div id="basic-conversion" class="section level3">
+<h3>Basic Conversion</h3>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="co"># Convert Australian cities</span></span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="fu">utmups_fwd</span>(australia)</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="co">#&gt;          x       y zone northp  convergence     scale    lon    lat        crs</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co">#&gt; 1 334435.7 6250816   56  FALSE  0.997812613 0.9999379 151.21 -33.87 EPSG:32756</span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="co">#&gt; 2 320422.8 5813305   55  FALSE  1.250945807 0.9999972 144.96 -37.81 EPSG:32755</span></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="co">#&gt; 3 501976.0 6961506   56  FALSE -0.009225683 0.9996000 153.02 -27.47 EPSG:32756</span></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co">#&gt; 4 392259.4 6464539   50  FALSE  0.603322218 0.9997432 115.86 -31.95 EPSG:32750</span></span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="co">#&gt; 5 280787.4 6132090   54  FALSE  1.374728322 1.0001923 138.60 -34.93 EPSG:32754</span></span></code></pre></div>
+</div>
+<div id="understanding-utm-zones" class="section level3">
+<h3>Understanding UTM Zones</h3>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="co"># Points at different longitudes show different zones</span></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>lon_transect <span class="ot">&lt;-</span> <span class="fu">cbind</span>(</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>  <span class="at">lon =</span> <span class="fu">seq</span>(<span class="sc">-</span><span class="dv">180</span>, <span class="dv">180</span>, <span class="at">by =</span> <span class="dv">30</span>),</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>  <span class="at">lat =</span> <span class="sc">-</span><span class="dv">45</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>)</span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>result <span class="ot">&lt;-</span> <span class="fu">utmups_fwd</span>(lon_transect)</span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="fu">data.frame</span>(</span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a>  <span class="at">lon =</span> result<span class="sc">$</span>lon,</span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a>  <span class="at">zone =</span> result<span class="sc">$</span>zone,</span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a>  <span class="at">northp =</span> result<span class="sc">$</span>northp,</span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a>  <span class="at">crs =</span> result<span class="sc">$</span>crs</span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a>)</span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a><span class="co">#&gt;     lon zone northp        crs</span></span>
+<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a><span class="co">#&gt; 1  -180    1  FALSE EPSG:32701</span></span>
+<span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a><span class="co">#&gt; 2  -150    6  FALSE EPSG:32706</span></span>
+<span id="cb4-17"><a href="#cb4-17" tabindex="-1"></a><span class="co">#&gt; 3  -120   11  FALSE EPSG:32711</span></span>
+<span id="cb4-18"><a href="#cb4-18" tabindex="-1"></a><span class="co">#&gt; 4   -90   16  FALSE EPSG:32716</span></span>
+<span id="cb4-19"><a href="#cb4-19" tabindex="-1"></a><span class="co">#&gt; 5   -60   21  FALSE EPSG:32721</span></span>
+<span id="cb4-20"><a href="#cb4-20" tabindex="-1"></a><span class="co">#&gt; 6   -30   26  FALSE EPSG:32726</span></span>
+<span id="cb4-21"><a href="#cb4-21" tabindex="-1"></a><span class="co">#&gt; 7     0   31  FALSE EPSG:32731</span></span>
+<span id="cb4-22"><a href="#cb4-22" tabindex="-1"></a><span class="co">#&gt; 8    30   36  FALSE EPSG:32736</span></span>
+<span id="cb4-23"><a href="#cb4-23" tabindex="-1"></a><span class="co">#&gt; 9    60   41  FALSE EPSG:32741</span></span>
+<span id="cb4-24"><a href="#cb4-24" tabindex="-1"></a><span class="co">#&gt; 10   90   46  FALSE EPSG:32746</span></span>
+<span id="cb4-25"><a href="#cb4-25" tabindex="-1"></a><span class="co">#&gt; 11  120   51  FALSE EPSG:32751</span></span>
+<span id="cb4-26"><a href="#cb4-26" tabindex="-1"></a><span class="co">#&gt; 12  150   56  FALSE EPSG:32756</span></span>
+<span id="cb4-27"><a href="#cb4-27" tabindex="-1"></a><span class="co">#&gt; 13  180    1  FALSE EPSG:32701</span></span></code></pre></div>
+</div>
+<div id="polar-regions-ups" class="section level3">
+<h3>Polar Regions (UPS)</h3>
+<p>When zone = 0, the projection is UPS rather than UTM:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="co"># Antarctic stations</span></span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="fu">utmups_fwd</span>(antarctic)</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="co">#&gt;           x       y zone northp convergence     scale    lon    lat        crs</span></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="co">#&gt; 1  539232.5 1357811   58  FALSE  -1.6326124 0.9996188 166.67 -77.85 EPSG:32758</span></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="co">#&gt; 2  621006.2 2389548   43  FALSE  -2.7651884 0.9997792  77.97 -68.58 EPSG:32743</span></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="co">#&gt; 3  524664.5 2501616   37  FALSE  -0.5362394 0.9996074  39.58 -67.60 EPSG:32737</span></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="co">#&gt; 4  449103.3 2874707   20  FALSE   0.9457532 0.9996317 -64.05 -64.25 EPSG:32720</span></span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="co">#&gt; 5 2000000.0 2000000    0  FALSE   0.0000000 0.9940000   0.00 -90.00 EPSG:32761</span></span></code></pre></div>
+</div>
+<div id="round-trip-conversion" class="section level3">
+<h3>Round-trip Conversion</h3>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>fwd <span class="ot">&lt;-</span> <span class="fu">utmups_fwd</span>(australia)</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>rev <span class="ot">&lt;-</span> <span class="fu">utmups_rev</span>(fwd<span class="sc">$</span>x, fwd<span class="sc">$</span>y, fwd<span class="sc">$</span>zone, fwd<span class="sc">$</span>northp)</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co"># Verify accuracy</span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="fu">max</span>(<span class="fu">abs</span>(rev<span class="sc">$</span>lon <span class="sc">-</span> australia[,<span class="dv">1</span>]))</span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="co">#&gt; [1] 0</span></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="fu">max</span>(<span class="fu">abs</span>(rev<span class="sc">$</span>lat <span class="sc">-</span> australia[,<span class="dv">2</span>]))</span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="co">#&gt; [1] 7.105427e-15</span></span></code></pre></div>
+</div>
+</div>
+<div id="transverse-mercator-custom" class="section level2">
+<h2>Transverse Mercator (Custom)</h2>
+<p>For custom Transverse Mercator projections with user-defined central
+meridian and scale factor (unlike UTM which auto-selects zones):</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="co"># Custom TM centered on Tasmania</span></span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="fu">tm_fwd</span>(australia, <span class="at">lon0 =</span> <span class="dv">147</span>, <span class="at">k0 =</span> <span class="fl">1.0</span>)</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="co">#&gt;            x        y convergence     scale    lon    lat lon0</span></span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="co">#&gt; 1   389509.3 -3755726   -2.349232 1.0014708 151.21 -33.87  147</span></span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="co">#&gt; 2  -179577.2 -4186695    1.250946 0.9999972 144.96 -37.81  147</span></span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a><span class="co">#&gt; 3   595405.5 -3052957   -2.785128 1.0039790 153.02 -27.47  147</span></span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a><span class="co">#&gt; 4 -3004450.5 -3995140   17.749690 1.1129339 115.86 -31.95  147</span></span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a><span class="co">#&gt; 5  -768115.8 -3897657    4.833213 1.0068799 138.60 -34.93  147</span></span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a></span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a><span class="co"># Compare series approximation vs exact</span></span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a>pts <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="at">lon =</span> <span class="fu">c</span>(<span class="dv">147</span>, <span class="dv">148</span>, <span class="dv">149</span>), <span class="at">lat =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">42</span>, <span class="sc">-</span><span class="dv">43</span>, <span class="sc">-</span><span class="dv">44</span>))</span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a><span class="fu">tm_fwd</span>(pts, <span class="at">lon0 =</span> <span class="dv">147</span>)       <span class="co"># Fast (~5nm accuracy)</span></span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a><span class="co">#&gt;           x        y convergence     scale lon lat lon0</span></span>
+<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a><span class="co">#&gt; 1      0.00 -4647916   0.0000000 0.9992002 147 -42  147</span></span>
+<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a><span class="co">#&gt; 2  81476.04 -4759395  -0.6820358 0.9992819 148 -43  147</span></span>
+<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a><span class="co">#&gt; 3 160285.27 -4871868  -1.3896118 0.9995163 149 -44  147</span></span>
+<span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a><span class="fu">tm_exact_fwd</span>(pts, <span class="at">lon0 =</span> <span class="dv">147</span>) <span class="co"># Exact (slower)</span></span>
+<span id="cb7-18"><a href="#cb7-18" tabindex="-1"></a><span class="co">#&gt;           x        y convergence     scale lon lat lon0</span></span>
+<span id="cb7-19"><a href="#cb7-19" tabindex="-1"></a><span class="co">#&gt; 1      0.00 -4647916   0.0000000 0.9992002 147 -42  147</span></span>
+<span id="cb7-20"><a href="#cb7-20" tabindex="-1"></a><span class="co">#&gt; 2  81476.04 -4759395  -0.6820358 0.9992819 148 -43  147</span></span>
+<span id="cb7-21"><a href="#cb7-21" tabindex="-1"></a><span class="co">#&gt; 3 160285.27 -4871868  -1.3896118 0.9995163 149 -44  147</span></span></code></pre></div>
+</div>
+<div id="lambert-conformal-conic-lcc" class="section level2">
+<h2>Lambert Conformal Conic (LCC)</h2>
+<p>LCC is ideal for mid-latitude regions with greater east-west extent.
+It can use one standard parallel (tangent cone) or two (secant
+cone).</p>
+<div id="single-standard-parallel" class="section level3">
+<h3>Single Standard Parallel</h3>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="co"># Project Australia using a single standard parallel at -35</span></span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="fu">lcc_fwd</span>(australia, <span class="at">lon0 =</span> <span class="dv">135</span>, <span class="at">stdlat =</span> <span class="sc">-</span><span class="dv">35</span>)</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="co">#&gt;            x           y convergence    scale    lon    lat</span></span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="co">#&gt; 1  1493548.7    3909.821   -9.297674 1.000193 151.21 -33.87</span></span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="co">#&gt; 2   876672.9 -355683.465   -5.712821 1.001213 144.96 -37.81</span></span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="co">#&gt; 3  1786319.5  675672.155  -10.335847 1.008404 153.02 -27.47</span></span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="co">#&gt; 4 -1801035.7  165367.391   10.978253 1.001395 115.86 -31.95</span></span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="co">#&gt; 5   328846.1    1839.535   -2.064875 1.000001 138.60 -34.93</span></span></code></pre></div>
+</div>
+<div id="two-standard-parallels" class="section level3">
+<h3>Two Standard Parallels</h3>
+<p>Two standard parallels give better scale distribution across the
+region:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="co"># Project Australia using two standard parallels</span></span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>result <span class="ot">&lt;-</span> <span class="fu">lcc_fwd</span>(australia, <span class="at">lon0 =</span> <span class="dv">135</span>, <span class="at">stdlat1 =</span> <span class="sc">-</span><span class="dv">18</span>, <span class="at">stdlat2 =</span> <span class="sc">-</span><span class="dv">36</span>)</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>result</span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="co">#&gt;            x          y convergence     scale    lon    lat</span></span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a><span class="co">#&gt; 1  1487815.5  -836523.8   -7.390430 0.9947423 151.21 -33.87</span></span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a><span class="co">#&gt; 2   881143.8 -1212440.8   -4.540943 1.0057047 144.96 -37.81</span></span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a><span class="co">#&gt; 3  1753258.1  -163784.3   -8.215642 0.9877621 153.02 -27.47</span></span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a><span class="co">#&gt; 4 -1786896.6  -665348.0    8.726270 0.9912930 115.86 -31.95</span></span>
+<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a><span class="co">#&gt; 5   327940.2  -862239.3   -1.641305 0.9971666 138.60 -34.93</span></span></code></pre></div>
+</div>
+<div id="lcc-for-antarctica" class="section level3">
+<h3>LCC for Antarctica</h3>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="co"># Antarctic projection centered on the pole</span></span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="fu">lcc_fwd</span>(antarctic, <span class="at">lon0 =</span> <span class="dv">0</span>, <span class="at">stdlat1 =</span> <span class="sc">-</span><span class="dv">71</span>, <span class="at">stdlat2 =</span> <span class="sc">-</span><span class="dv">89</span>)</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="co">#&gt;            x          y convergence     scale    lon    lat</span></span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a><span class="co">#&gt; 1   344966.9 -2165162.2  -165.11619 0.9879434 166.67 -77.85</span></span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a><span class="co">#&gt; 2  2314592.7  -343174.4   -77.24311 1.0064017  77.97 -68.58</span></span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a><span class="co">#&gt; 3  1569910.6  1056939.8   -39.21101 1.0093051  39.58 -67.60</span></span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a><span class="co">#&gt; 4 -2560607.7   412096.3    63.45288 1.0205891 -64.05 -64.25</span></span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a><span class="co">#&gt; 5        0.0  -867205.9     0.00000 1.8855739   0.00 -90.00</span></span></code></pre></div>
+</div>
+</div>
+<div id="albers-equal-area" class="section level2">
+<h2>Albers Equal Area</h2>
+<p>Albers is an equal-area conic projection, ideal for thematic maps
+where accurate area representation is important.</p>
+<div id="two-standard-parallels-most-common" class="section level3">
+<h3>Two Standard Parallels (Most Common)</h3>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="co"># Albers Equal Area for Australia</span></span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a><span class="fu">albers_fwd</span>(australia, <span class="at">lon0 =</span> <span class="dv">132</span>, <span class="at">stdlat1 =</span> <span class="sc">-</span><span class="dv">18</span>, <span class="at">stdlat2 =</span> <span class="sc">-</span><span class="dv">36</span>)</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="co">#&gt;            x       y convergence    scale    lon    lat lon0</span></span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a><span class="co">#&gt; 1  2759463.2 5728938   -8.615282 1.558384 151.21 -33.87  132</span></span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a><span class="co">#&gt; 2  1893029.2 6112549   -5.812288 1.661597 144.96 -37.81  132</span></span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a><span class="co">#&gt; 3  2939004.6 5216954   -9.427029 1.421022 153.02 -27.47  132</span></span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a><span class="co">#&gt; 4 -2303568.9 5652426    7.238451 1.513623 115.86 -31.95  132</span></span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a><span class="co">#&gt; 5   955094.6 5986948   -2.959961 1.584571 138.60 -34.93  132</span></span></code></pre></div>
+</div>
+<div id="conus-albers-us-standard" class="section level3">
+<h3>CONUS Albers (US Standard)</h3>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="co"># Continental US configuration</span></span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>conus <span class="ot">&lt;-</span> <span class="fu">cbind</span>(</span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a>  <span class="at">lon =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">122.42</span>, <span class="sc">-</span><span class="fl">74.01</span>, <span class="sc">-</span><span class="fl">87.63</span>, <span class="sc">-</span><span class="fl">104.99</span>, <span class="sc">-</span><span class="fl">118.24</span>),</span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a>  <span class="at">lat =</span> <span class="fu">c</span>(<span class="fl">37.77</span>, <span class="fl">40.71</span>, <span class="fl">41.88</span>, <span class="fl">39.74</span>, <span class="fl">34.05</span>)</span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a>)</span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a><span class="fu">rownames</span>(conus) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;San Francisco&quot;</span>, <span class="st">&quot;New York&quot;</span>, <span class="st">&quot;Chicago&quot;</span>, <span class="st">&quot;Denver&quot;</span>, <span class="st">&quot;Los Angeles&quot;</span>)</span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a></span>
+<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a><span class="fu">albers_fwd</span>(conus, <span class="at">lon0 =</span> <span class="sc">-</span><span class="dv">96</span>, <span class="at">stdlat1 =</span> <span class="fl">29.5</span>, <span class="at">stdlat2 =</span> <span class="fl">45.5</span>)</span>
+<span id="cb12-9"><a href="#cb12-9" tabindex="-1"></a><span class="co">#&gt;            x         y convergence     scale     lon   lat lon0</span></span>
+<span id="cb12-10"><a href="#cb12-10" tabindex="-1"></a><span class="co">#&gt; 1 -2275633.0  299934.9  -15.928691 0.9903128 -122.42 37.77  -96</span></span>
+<span id="cb12-11"><a href="#cb12-11" tabindex="-1"></a><span class="co">#&gt; 2  1826049.7  523243.1   13.257832 0.9915130  -74.01 40.71  -96</span></span>
+<span id="cb12-12"><a href="#cb12-12" tabindex="-1"></a><span class="co">#&gt; 3   688859.4  472356.2    5.046296 0.9927869  -87.63 41.88  -96</span></span>
+<span id="cb12-13"><a href="#cb12-13" tabindex="-1"></a><span class="co">#&gt; 4  -762375.2  238443.6   -5.420096 0.9908110 -104.99 39.74  -96</span></span>
+<span id="cb12-14"><a href="#cb12-14" tabindex="-1"></a><span class="co">#&gt; 5 -2019412.3 -197542.9  -13.408558 0.9924666 -118.24 34.05  -96</span></span></code></pre></div>
+</div>
+<div id="antarctic-albers" class="section level3">
+<h3>Antarctic Albers</h3>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="co"># Antarctic equal-area projection</span></span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a><span class="fu">albers_fwd</span>(antarctic, <span class="at">lon0 =</span> <span class="dv">0</span>, <span class="at">stdlat1 =</span> <span class="sc">-</span><span class="dv">72</span>, <span class="at">stdlat2 =</span> <span class="sc">-</span><span class="dv">60</span>)</span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a><span class="co">#&gt;           x         y convergence        scale    lon    lat lon0</span></span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a><span class="co">#&gt; 1   6362785 -14451441  -151.42898 8.975620e+00 166.67 -77.85    0</span></span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a><span class="co">#&gt; 2  12417304   1547213   -70.84009 5.112554e+00  77.97 -68.58    0</span></span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a><span class="co">#&gt; 3   7706574   7855318   -35.96063 4.891702e+00  39.58 -67.60    0</span></span>
+<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a><span class="co">#&gt; 4 -11083150   4106510    58.19299 4.264540e+00 -64.05 -64.25    0</span></span>
+<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a><span class="co">#&gt; 5         0  10612815     0.00000 3.852793e+31   0.00 -90.00    0</span></span></code></pre></div>
+</div>
+<div id="why-equal-area-matters" class="section level3">
+<h3>Why Equal-Area Matters</h3>
+<p>Albers preserves area, making it suitable for: - Choropleth maps
+(population density, land use) - Statistical analysis where area matters
+- Environmental mapping</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="co"># Compare Albers (equal-area) vs LCC (conformal)</span></span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>albers_result <span class="ot">&lt;-</span> <span class="fu">albers_fwd</span>(australia, <span class="at">lon0 =</span> <span class="dv">132</span>, <span class="at">stdlat1 =</span> <span class="sc">-</span><span class="dv">18</span>, <span class="at">stdlat2 =</span> <span class="sc">-</span><span class="dv">36</span>)</span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a>lcc_result <span class="ot">&lt;-</span> <span class="fu">lcc_fwd</span>(australia, <span class="at">lon0 =</span> <span class="dv">132</span>, <span class="at">stdlat1 =</span> <span class="sc">-</span><span class="dv">18</span>, <span class="at">stdlat2 =</span> <span class="sc">-</span><span class="dv">36</span>)</span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a></span>
+<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a><span class="fu">data.frame</span>(</span>
+<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a>  <span class="at">city =</span> <span class="fu">rownames</span>(australia),</span>
+<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a>  <span class="at">albers_scale =</span> <span class="fu">round</span>(albers_result<span class="sc">$</span>scale, <span class="dv">4</span>),</span>
+<span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a>  <span class="at">lcc_scale =</span> <span class="fu">round</span>(lcc_result<span class="sc">$</span>scale, <span class="dv">4</span>)</span>
+<span id="cb14-9"><a href="#cb14-9" tabindex="-1"></a>)</span>
+<span id="cb14-10"><a href="#cb14-10" tabindex="-1"></a><span class="co">#&gt;        city albers_scale lcc_scale</span></span>
+<span id="cb14-11"><a href="#cb14-11" tabindex="-1"></a><span class="co">#&gt; 1    Sydney       1.5584    0.9947</span></span>
+<span id="cb14-12"><a href="#cb14-12" tabindex="-1"></a><span class="co">#&gt; 2 Melbourne       1.6616    1.0057</span></span>
+<span id="cb14-13"><a href="#cb14-13" tabindex="-1"></a><span class="co">#&gt; 3  Brisbane       1.4210    0.9878</span></span>
+<span id="cb14-14"><a href="#cb14-14" tabindex="-1"></a><span class="co">#&gt; 4     Perth       1.5136    0.9913</span></span>
+<span id="cb14-15"><a href="#cb14-15" tabindex="-1"></a><span class="co">#&gt; 5  Adelaide       1.5846    0.9972</span></span></code></pre></div>
+</div>
+</div>
+<div id="polar-stereographic" class="section level2">
+<h2>Polar Stereographic</h2>
+<p>Conformal projection for polar regions. The default scale factor (k0
+= 0.994) corresponds to UPS. Use k0 = 1.0 for true stereographic.</p>
+<div id="antarctic-stations" class="section level3">
+<h3>Antarctic Stations</h3>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="co"># Antarctic stations with UPS-standard scale</span></span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a><span class="fu">polarstereo_fwd</span>(antarctic, <span class="at">northp =</span> <span class="cn">FALSE</span>, <span class="at">k0 =</span> <span class="fl">0.994</span>)</span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a><span class="co">#&gt;            x          y convergence    scale    lon    lat northp</span></span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a><span class="co">#&gt; 1   312134.1 -1317338.8     -166.67 1.005257 166.67 -77.85  FALSE</span></span>
+<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a><span class="co">#&gt; 2  2352282.0   501280.4      -77.97 1.029540  77.97 -68.58  FALSE</span></span>
+<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a><span class="co">#&gt; 3  1604242.5  1940574.9      -39.58 1.032951  39.58 -67.60  FALSE</span></span>
+<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a><span class="co">#&gt; 4 -2613033.8  1271640.2       64.05 1.045897 -64.05 -64.25  FALSE</span></span>
+<span id="cb15-8"><a href="#cb15-8" tabindex="-1"></a><span class="co">#&gt; 5        0.0        0.0        0.00 0.994000   0.00 -90.00  FALSE</span></span></code></pre></div>
+</div>
+<div id="arctic-points" class="section level3">
+<h3>Arctic Points</h3>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a><span class="co"># Arctic circle of points</span></span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a>arctic <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="at">lon =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">315</span>, <span class="at">by =</span> <span class="dv">45</span>), <span class="at">lat =</span> <span class="dv">85</span>)</span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a><span class="fu">polarstereo_fwd</span>(arctic, <span class="at">northp =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a><span class="co">#&gt;           x         y convergence     scale lon lat northp</span></span>
+<span id="cb16-5"><a href="#cb16-5" tabindex="-1"></a><span class="co">#&gt; 1       0.0 -555457.4           0 0.9958948   0  85   TRUE</span></span>
+<span id="cb16-6"><a href="#cb16-6" tabindex="-1"></a><span class="co">#&gt; 2  392767.7 -392767.7          45 0.9958948  45  85   TRUE</span></span>
+<span id="cb16-7"><a href="#cb16-7" tabindex="-1"></a><span class="co">#&gt; 3  555457.4       0.0          90 0.9958948  90  85   TRUE</span></span>
+<span id="cb16-8"><a href="#cb16-8" tabindex="-1"></a><span class="co">#&gt; 4  392767.7  392767.7         135 0.9958948 135  85   TRUE</span></span>
+<span id="cb16-9"><a href="#cb16-9" tabindex="-1"></a><span class="co">#&gt; 5       0.0  555457.4         180 0.9958948 180  85   TRUE</span></span>
+<span id="cb16-10"><a href="#cb16-10" tabindex="-1"></a><span class="co">#&gt; 6 -392767.7  392767.7        -135 0.9958948 225  85   TRUE</span></span>
+<span id="cb16-11"><a href="#cb16-11" tabindex="-1"></a><span class="co">#&gt; 7 -555457.4       0.0         -90 0.9958948 270  85   TRUE</span></span>
+<span id="cb16-12"><a href="#cb16-12" tabindex="-1"></a><span class="co">#&gt; 8 -392767.7 -392767.7         -45 0.9958948 315  85   TRUE</span></span>
+<span id="cb16-13"><a href="#cb16-13" tabindex="-1"></a></span>
+<span id="cb16-14"><a href="#cb16-14" tabindex="-1"></a><span class="co"># All points at same latitude have same distance from pole</span></span>
+<span id="cb16-15"><a href="#cb16-15" tabindex="-1"></a>result <span class="ot">&lt;-</span> <span class="fu">polarstereo_fwd</span>(arctic, <span class="at">northp =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb16-16"><a href="#cb16-16" tabindex="-1"></a><span class="fu">sqrt</span>(result<span class="sc">$</span>x<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> result<span class="sc">$</span>y<span class="sc">^</span><span class="dv">2</span>)  <span class="co"># All equal</span></span>
+<span id="cb16-17"><a href="#cb16-17" tabindex="-1"></a><span class="co">#&gt; [1] 555457.4 555457.4 555457.4 555457.4 555457.4 555457.4 555457.4 555457.4</span></span></code></pre></div>
+</div>
+<div id="pole-at-origin" class="section level3">
+<h3>Pole at Origin</h3>
+<p>The pole is always at the origin:</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a><span class="co"># South pole</span></span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a><span class="fu">polarstereo_fwd</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="sc">-</span><span class="dv">90</span>), <span class="at">northp =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a><span class="co">#&gt;   x y convergence scale lon lat northp</span></span>
+<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a><span class="co">#&gt; 1 0 0           0 0.994   0 -90  FALSE</span></span>
+<span id="cb17-5"><a href="#cb17-5" tabindex="-1"></a></span>
+<span id="cb17-6"><a href="#cb17-6" tabindex="-1"></a><span class="co"># North pole</span></span>
+<span id="cb17-7"><a href="#cb17-7" tabindex="-1"></a><span class="fu">polarstereo_fwd</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">90</span>), <span class="at">northp =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb17-8"><a href="#cb17-8" tabindex="-1"></a><span class="co">#&gt;   x y convergence scale lon lat northp</span></span>
+<span id="cb17-9"><a href="#cb17-9" tabindex="-1"></a><span class="co">#&gt; 1 0 0           0 0.994   0  90   TRUE</span></span></code></pre></div>
+</div>
+</div>
+<div id="azimuthal-equidistant" class="section level2">
+<h2>Azimuthal Equidistant</h2>
+<p>This projection preserves distances from the center point. Useful for
+showing distances from a specific location.</p>
+<div id="distances-from-sydney" class="section level3">
+<h3>Distances from Sydney</h3>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a><span class="co"># Project world cities relative to Sydney</span></span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a>sydney <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">151.21</span>, <span class="sc">-</span><span class="fl">33.87</span>)</span>
+<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a>result <span class="ot">&lt;-</span> <span class="fu">azeq_fwd</span>(world_pts, <span class="at">lon0 =</span> sydney[<span class="dv">1</span>], <span class="at">lat0 =</span> sydney[<span class="dv">2</span>])</span>
+<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a>result</span>
+<span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a><span class="co">#&gt;           x         y        azi     scale    lon    lat   lon0   lat0</span></span>
+<span id="cb18-6"><a href="#cb18-6" tabindex="-1"></a><span class="co">#&gt; 1 -11079224  12879887 -119.64500 0.1711505  -0.13  51.51 151.21 -33.87</span></span>
+<span id="cb18-7"><a href="#cb18-7" tabindex="-1"></a><span class="co">#&gt; 2  14570028   6581725   86.24134 0.2338675 -74.01  40.71 151.21 -33.87</span></span>
+<span id="cb18-8"><a href="#cb18-8" tabindex="-1"></a><span class="co">#&gt; 3  -1348791   7675580  -10.19020 0.7678612 139.69  35.69 151.21 -33.87</span></span>
+<span id="cb18-9"><a href="#cb18-9" tabindex="-1"></a><span class="co">#&gt; 4         0         0    0.00000 1.0000000 151.21 -33.87 151.21 -33.87</span></span>
+<span id="cb18-10"><a href="#cb18-10" tabindex="-1"></a><span class="co">#&gt; 5   3622420 -13046064   13.96290 0.4028404 -43.17 -22.91 151.21 -33.87</span></span>
+<span id="cb18-11"><a href="#cb18-11" tabindex="-1"></a></span>
+<span id="cb18-12"><a href="#cb18-12" tabindex="-1"></a><span class="co"># Distance from Sydney (in km) = sqrt(x^2 + y^2) / 1000</span></span>
+<span id="cb18-13"><a href="#cb18-13" tabindex="-1"></a>distances <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(result<span class="sc">$</span>x<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> result<span class="sc">$</span>y<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> <span class="dv">1000</span></span>
+<span id="cb18-14"><a href="#cb18-14" tabindex="-1"></a><span class="fu">data.frame</span>(</span>
+<span id="cb18-15"><a href="#cb18-15" tabindex="-1"></a>  <span class="at">city =</span> <span class="fu">rownames</span>(world_pts),</span>
+<span id="cb18-16"><a href="#cb18-16" tabindex="-1"></a>  <span class="at">distance_km =</span> <span class="fu">round</span>(distances)</span>
+<span id="cb18-17"><a href="#cb18-17" tabindex="-1"></a>)</span>
+<span id="cb18-18"><a href="#cb18-18" tabindex="-1"></a><span class="co">#&gt;       city distance_km</span></span>
+<span id="cb18-19"><a href="#cb18-19" tabindex="-1"></a><span class="co">#&gt; 1   London       16989</span></span>
+<span id="cb18-20"><a href="#cb18-20" tabindex="-1"></a><span class="co">#&gt; 2 New York       15988</span></span>
+<span id="cb18-21"><a href="#cb18-21" tabindex="-1"></a><span class="co">#&gt; 3    Tokyo        7793</span></span>
+<span id="cb18-22"><a href="#cb18-22" tabindex="-1"></a><span class="co">#&gt; 4   Sydney           0</span></span>
+<span id="cb18-23"><a href="#cb18-23" tabindex="-1"></a><span class="co">#&gt; 5      Rio       13540</span></span></code></pre></div>
+</div>
+<div id="distances-from-south-pole" class="section level3">
+<h3>Distances from South Pole</h3>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a><span class="co"># Distance from South Pole to Antarctic stations</span></span>
+<span id="cb19-2"><a href="#cb19-2" tabindex="-1"></a>result <span class="ot">&lt;-</span> <span class="fu">azeq_fwd</span>(antarctic, <span class="at">lon0 =</span> <span class="dv">0</span>, <span class="at">lat0 =</span> <span class="sc">-</span><span class="dv">90</span>)</span>
+<span id="cb19-3"><a href="#cb19-3" tabindex="-1"></a></span>
+<span id="cb19-4"><a href="#cb19-4" tabindex="-1"></a>distances <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(result<span class="sc">$</span>x<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> result<span class="sc">$</span>y<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> <span class="dv">1000</span></span>
+<span id="cb19-5"><a href="#cb19-5" tabindex="-1"></a><span class="fu">data.frame</span>(</span>
+<span id="cb19-6"><a href="#cb19-6" tabindex="-1"></a>  <span class="at">station =</span> <span class="fu">rownames</span>(antarctic),</span>
+<span id="cb19-7"><a href="#cb19-7" tabindex="-1"></a>  <span class="at">lat =</span> antarctic[,<span class="dv">2</span>],</span>
+<span id="cb19-8"><a href="#cb19-8" tabindex="-1"></a>  <span class="at">distance_from_pole_km =</span> <span class="fu">round</span>(distances)</span>
+<span id="cb19-9"><a href="#cb19-9" tabindex="-1"></a>)</span>
+<span id="cb19-10"><a href="#cb19-10" tabindex="-1"></a><span class="co">#&gt;               station    lat distance_from_pole_km</span></span>
+<span id="cb19-11"><a href="#cb19-11" tabindex="-1"></a><span class="co">#&gt; McMurdo       McMurdo -77.85                  1357</span></span>
+<span id="cb19-12"><a href="#cb19-12" tabindex="-1"></a><span class="co">#&gt; Davis           Davis -68.58                  2391</span></span>
+<span id="cb19-13"><a href="#cb19-13" tabindex="-1"></a><span class="co">#&gt; Mawson         Mawson -67.60                  2501</span></span>
+<span id="cb19-14"><a href="#cb19-14" tabindex="-1"></a><span class="co">#&gt; Palmer         Palmer -64.25                  2874</span></span>
+<span id="cb19-15"><a href="#cb19-15" tabindex="-1"></a><span class="co">#&gt; South Pole South Pole -90.00                     0</span></span></code></pre></div>
+</div>
+</div>
+<div id="cassini-soldner-projection" class="section level2">
+<h2>Cassini-Soldner Projection</h2>
+<p>A historical projection used for large-scale topographic mapping.
+It’s a transverse cylindrical projection that preserves scale along the
+central meridian.</p>
+<div id="regional-mapping" class="section level3">
+<h3>Regional Mapping</h3>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a><span class="co"># Tasmania centered on Hobart</span></span>
+<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a>tasmania <span class="ot">&lt;-</span> <span class="fu">cbind</span>(</span>
+<span id="cb20-3"><a href="#cb20-3" tabindex="-1"></a>  <span class="at">lon =</span> <span class="fu">c</span>(<span class="fl">147.32</span>, <span class="fl">145.49</span>, <span class="fl">146.82</span>, <span class="fl">148.29</span>, <span class="fl">147.13</span>),</span>
+<span id="cb20-4"><a href="#cb20-4" tabindex="-1"></a>  <span class="at">lat =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">42.88</span>, <span class="sc">-</span><span class="fl">40.83</span>, <span class="sc">-</span><span class="fl">41.44</span>, <span class="sc">-</span><span class="fl">42.15</span>, <span class="sc">-</span><span class="fl">43.21</span>)</span>
+<span id="cb20-5"><a href="#cb20-5" tabindex="-1"></a>)</span>
+<span id="cb20-6"><a href="#cb20-6" tabindex="-1"></a><span class="fu">rownames</span>(tasmania) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;Hobart&quot;</span>, <span class="st">&quot;Launceston&quot;</span>, <span class="st">&quot;Devonport&quot;</span>, <span class="st">&quot;St Helens&quot;</span>, <span class="st">&quot;Dover&quot;</span>)</span>
+<span id="cb20-7"><a href="#cb20-7" tabindex="-1"></a></span>
+<span id="cb20-8"><a href="#cb20-8" tabindex="-1"></a><span class="fu">cassini_fwd</span>(tasmania, <span class="at">lon0 =</span> <span class="dv">147</span>, <span class="at">lat0 =</span> <span class="sc">-</span><span class="dv">42</span>)</span>
+<span id="cb20-9"><a href="#cb20-9" tabindex="-1"></a><span class="co">#&gt;            x          y      azi        rk    lon    lat</span></span>
+<span id="cb20-10"><a href="#cb20-10" tabindex="-1"></a><span class="co">#&gt; 1   26143.77  -97801.70 89.78225 0.9999916 147.32 -42.88</span></span>
+<span id="cb20-11"><a href="#cb20-11" tabindex="-1"></a><span class="co">#&gt; 2 -127363.69  128844.96 90.98739 0.9998004 145.49 -40.83</span></span>
+<span id="cb20-12"><a href="#cb20-12" tabindex="-1"></a><span class="co">#&gt; 3  -15043.16   62182.36 90.11913 0.9999972 146.82 -41.44</span></span>
+<span id="cb20-13"><a href="#cb20-13" tabindex="-1"></a><span class="co">#&gt; 4  106622.05  -17466.80 89.13423 0.9998602 148.29 -42.15</span></span>
+<span id="cb20-14"><a href="#cb20-14" tabindex="-1"></a><span class="co">#&gt; 5   10564.15 -134421.11 89.91099 0.9999986 147.13 -43.21</span></span></code></pre></div>
+</div>
+<div id="cassini-for-antarctic-survey" class="section level3">
+<h3>Cassini for Antarctic Survey</h3>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" tabindex="-1"></a><span class="co"># McMurdo area survey</span></span>
+<span id="cb21-2"><a href="#cb21-2" tabindex="-1"></a>mcmurdo_area <span class="ot">&lt;-</span> <span class="fu">cbind</span>(</span>
+<span id="cb21-3"><a href="#cb21-3" tabindex="-1"></a>  <span class="at">lon =</span> <span class="fu">c</span>(<span class="fl">166.67</span>, <span class="fl">166.40</span>, <span class="fl">167.00</span>, <span class="fl">166.87</span>, <span class="fl">168.40</span>),</span>
+<span id="cb21-4"><a href="#cb21-4" tabindex="-1"></a>  <span class="at">lat =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">77.85</span>, <span class="sc">-</span><span class="fl">77.55</span>, <span class="sc">-</span><span class="fl">78.15</span>, <span class="sc">-</span><span class="fl">78.65</span>, <span class="sc">-</span><span class="fl">77.18</span>)</span>
+<span id="cb21-5"><a href="#cb21-5" tabindex="-1"></a>)</span>
+<span id="cb21-6"><a href="#cb21-6" tabindex="-1"></a><span class="fu">rownames</span>(mcmurdo_area) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;McMurdo&quot;</span>, <span class="st">&quot;Marble Point&quot;</span>, <span class="st">&quot;Black Island&quot;</span>,</span>
+<span id="cb21-7"><a href="#cb21-7" tabindex="-1"></a>                            <span class="st">&quot;Minna Bluff&quot;</span>, <span class="st">&quot;Cape Adare&quot;</span>)</span>
+<span id="cb21-8"><a href="#cb21-8" tabindex="-1"></a></span>
+<span id="cb21-9"><a href="#cb21-9" tabindex="-1"></a><span class="fu">cassini_fwd</span>(mcmurdo_area, <span class="at">lon0 =</span> <span class="fl">166.67</span>, <span class="at">lat0 =</span> <span class="sc">-</span><span class="fl">77.85</span>)</span>
+<span id="cb21-10"><a href="#cb21-10" tabindex="-1"></a><span class="co">#&gt;           x             y      azi        rk    lon    lat</span></span>
+<span id="cb21-11"><a href="#cb21-11" tabindex="-1"></a><span class="co">#&gt; 1     0.000 -1.767322e-10 90.00000 1.0000000 166.67 -77.85</span></span>
+<span id="cb21-12"><a href="#cb21-12" tabindex="-1"></a><span class="co">#&gt; 2 -6500.514  3.347787e+04 90.26365 0.9999995 166.40 -77.55</span></span>
+<span id="cb21-13"><a href="#cb21-13" tabindex="-1"></a><span class="co">#&gt; 3  7567.890 -3.351489e+04 89.67703 0.9999993 167.00 -78.15</span></span>
+<span id="cb21-14"><a href="#cb21-14" tabindex="-1"></a><span class="co">#&gt; 4  4395.733 -8.932524e+04 89.80391 0.9999998 166.87 -78.65</span></span>
+<span id="cb21-15"><a href="#cb21-15" tabindex="-1"></a><span class="co">#&gt; 5 42862.413  7.416859e+04 88.31310 0.9999776 168.40 -77.18</span></span></code></pre></div>
+</div>
+</div>
+<div id="gnomonic-projection" class="section level2">
+<h2>Gnomonic Projection</h2>
+<p>The gnomonic projection has a unique property: geodesics (great
+circles) appear as straight lines. This makes it invaluable for route
+planning.</p>
+<div id="great-circle-routes-appear-straight" class="section level3">
+<h3>Great Circle Routes Appear Straight</h3>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" tabindex="-1"></a><span class="co"># Project Sydney-London great circle path</span></span>
+<span id="cb22-2"><a href="#cb22-2" tabindex="-1"></a>sydney_london <span class="ot">&lt;-</span> <span class="fu">geodesic_path</span>(<span class="fu">c</span>(<span class="fl">151.21</span>, <span class="sc">-</span><span class="fl">33.87</span>), <span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.13</span>, <span class="fl">51.51</span>), <span class="at">n =</span> <span class="dv">10</span>)</span>
+<span id="cb22-3"><a href="#cb22-3" tabindex="-1"></a></span>
+<span id="cb22-4"><a href="#cb22-4" tabindex="-1"></a><span class="co"># Project onto gnomonic centered between them</span></span>
+<span id="cb22-5"><a href="#cb22-5" tabindex="-1"></a><span class="fu">gnomonic_fwd</span>(<span class="fu">cbind</span>(sydney_london<span class="sc">$</span>lon, sydney_london<span class="sc">$</span>lat),</span>
+<span id="cb22-6"><a href="#cb22-6" tabindex="-1"></a>             <span class="at">lon0 =</span> <span class="dv">75</span>, <span class="at">lat0 =</span> <span class="dv">10</span>)</span>
+<span id="cb22-7"><a href="#cb22-7" tabindex="-1"></a><span class="co">#&gt;              x           y       azi         rk       lon        lat</span></span>
+<span id="cb22-8"><a href="#cb22-8" tabindex="-1"></a><span class="co">#&gt; 1   53750192.8 -38674589.3 105.87562 0.09561024 151.21000 -33.870000</span></span>
+<span id="cb22-9"><a href="#cb22-9" tabindex="-1"></a><span class="co">#&gt; 2   16125384.2  -7826853.0 109.10430 0.33428476 139.50728 -20.394877</span></span>
+<span id="cb22-10"><a href="#cb22-10" tabindex="-1"></a><span class="co">#&gt; 3    9508995.0  -2403418.9 106.14956 0.54390141 129.74369  -6.243880</span></span>
+<span id="cb22-11"><a href="#cb22-11" tabindex="-1"></a><span class="co">#&gt; 4    6375713.2    164588.2  96.06692 0.70600425 120.50187   8.085556</span></span>
+<span id="cb22-12"><a href="#cb22-12" tabindex="-1"></a><span class="co">#&gt; 5    4262116.9   1896931.5  76.23096 0.80631698 110.57824  22.181580</span></span>
+<span id="cb22-13"><a href="#cb22-13" tabindex="-1"></a><span class="co">#&gt; 6    2477411.8   3360033.4  45.83258 0.83606441  98.49021  35.519419</span></span>
+<span id="cb22-14"><a href="#cb22-14" tabindex="-1"></a><span class="co">#&gt; 7     662222.8   4848723.7  11.28405 0.79272387  81.94055  47.164224</span></span>
+<span id="cb22-15"><a href="#cb22-15" tabindex="-1"></a><span class="co">#&gt; 8   -1569003.9   6679635.7 -23.21534 0.68015913  57.97086  55.245877</span></span>
+<span id="cb22-16"><a href="#cb22-16" tabindex="-1"></a><span class="co">#&gt; 9   -5049826.5   9537836.5 -57.54997 0.50819491  27.52748  56.986363</span></span>
+<span id="cb22-17"><a href="#cb22-17" tabindex="-1"></a><span class="co">#&gt; 10 -13167755.5  16208232.0 -84.74250 0.29173829  -0.13000  51.510000</span></span></code></pre></div>
+</div>
+<div id="route-planning" class="section level3">
+<h3>Route Planning</h3>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" tabindex="-1"></a><span class="co"># Flights from Sydney - project candidate destinations</span></span>
+<span id="cb23-2"><a href="#cb23-2" tabindex="-1"></a>destinations <span class="ot">&lt;-</span> <span class="fu">cbind</span>(</span>
+<span id="cb23-3"><a href="#cb23-3" tabindex="-1"></a>  <span class="at">lon =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.13</span>, <span class="sc">-</span><span class="fl">74.01</span>, <span class="fl">139.69</span>, <span class="fl">77.22</span>, <span class="sc">-</span><span class="fl">43.17</span>),</span>
+<span id="cb23-4"><a href="#cb23-4" tabindex="-1"></a>  <span class="at">lat =</span> <span class="fu">c</span>(<span class="fl">51.51</span>, <span class="fl">40.71</span>, <span class="fl">35.69</span>, <span class="fl">28.61</span>, <span class="sc">-</span><span class="fl">22.91</span>)</span>
+<span id="cb23-5"><a href="#cb23-5" tabindex="-1"></a>)</span>
+<span id="cb23-6"><a href="#cb23-6" tabindex="-1"></a><span class="fu">rownames</span>(destinations) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;London&quot;</span>, <span class="st">&quot;New York&quot;</span>, <span class="st">&quot;Tokyo&quot;</span>, <span class="st">&quot;Delhi&quot;</span>, <span class="st">&quot;Rio&quot;</span>)</span>
+<span id="cb23-7"><a href="#cb23-7" tabindex="-1"></a></span>
+<span id="cb23-8"><a href="#cb23-8" tabindex="-1"></a><span class="co"># Gnomonic from Sydney shows great circle routes as straight lines</span></span>
+<span id="cb23-9"><a href="#cb23-9" tabindex="-1"></a><span class="fu">gnomonic_fwd</span>(destinations, <span class="at">lon0 =</span> <span class="fl">151.21</span>, <span class="at">lat0 =</span> <span class="sc">-</span><span class="fl">33.87</span>)</span>
+<span id="cb23-10"><a href="#cb23-10" tabindex="-1"></a><span class="co">#&gt;          x        y        azi          rk    lon    lat</span></span>
+<span id="cb23-11"><a href="#cb23-11" tabindex="-1"></a><span class="co">#&gt; 1      NaN      NaN -119.64500 -0.89276928  -0.13  51.51</span></span>
+<span id="cb23-12"><a href="#cb23-12" tabindex="-1"></a><span class="co">#&gt; 2      NaN      NaN   86.24134 -0.80937135 -74.01  40.71</span></span>
+<span id="cb23-13"><a href="#cb23-13" tabindex="-1"></a><span class="co">#&gt; 3 -3056293 17392486  -10.19020  0.33886934 139.69  35.69</span></span>
+<span id="cb23-14"><a href="#cb23-14" tabindex="-1"></a><span class="co">#&gt; 4      NaN      NaN  -53.28367 -0.06608416  77.22  28.61</span></span>
+<span id="cb23-15"><a href="#cb23-15" tabindex="-1"></a><span class="co">#&gt; 5      NaN      NaN   13.96290 -0.52164061 -43.17 -22.91</span></span></code></pre></div>
+</div>
+</div>
+<div id="osgb---ordnance-survey-national-grid" class="section level2">
+<h2>OSGB - Ordnance Survey National Grid</h2>
+<p>OSGB is specific to Great Britain. Note: It uses the OSGB36 datum,
+not WGS84.</p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" tabindex="-1"></a><span class="co"># British locations (using approximate OSGB36 coordinates)</span></span>
+<span id="cb24-2"><a href="#cb24-2" tabindex="-1"></a>britain <span class="ot">&lt;-</span> <span class="fu">cbind</span>(</span>
+<span id="cb24-3"><a href="#cb24-3" tabindex="-1"></a>  <span class="at">lon =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.127</span>, <span class="sc">-</span><span class="fl">3.188</span>, <span class="sc">-</span><span class="fl">4.251</span>, <span class="sc">-</span><span class="fl">1.890</span>, <span class="sc">-</span><span class="fl">2.587</span>),</span>
+<span id="cb24-4"><a href="#cb24-4" tabindex="-1"></a>  <span class="at">lat =</span> <span class="fu">c</span>(<span class="fl">51.507</span>, <span class="fl">55.953</span>, <span class="fl">55.864</span>, <span class="fl">52.486</span>, <span class="fl">51.454</span>)</span>
+<span id="cb24-5"><a href="#cb24-5" tabindex="-1"></a>)</span>
+<span id="cb24-6"><a href="#cb24-6" tabindex="-1"></a><span class="fu">rownames</span>(britain) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;London&quot;</span>, <span class="st">&quot;Edinburgh&quot;</span>, <span class="st">&quot;Glasgow&quot;</span>, <span class="st">&quot;Birmingham&quot;</span>, <span class="st">&quot;Cardiff&quot;</span>)</span>
+<span id="cb24-7"><a href="#cb24-7" tabindex="-1"></a></span>
+<span id="cb24-8"><a href="#cb24-8" tabindex="-1"></a><span class="co"># Convert to OSGB grid</span></span>
+<span id="cb24-9"><a href="#cb24-9" tabindex="-1"></a><span class="fu">osgb_fwd</span>(britain)</span>
+<span id="cb24-10"><a href="#cb24-10" tabindex="-1"></a><span class="co">#&gt;    easting northing convergence     scale    lon    lat</span></span>
+<span id="cb24-11"><a href="#cb24-11" tabindex="-1"></a><span class="co">#&gt; 1 529972.5 180390.9  1.46617141 0.9998087 -0.127 51.507</span></span>
+<span id="cb24-12"><a href="#cb24-12" tabindex="-1"></a><span class="co">#&gt; 2 325826.3 673962.6 -0.98439586 0.9996688 -3.188 55.953</span></span>
+<span id="cb24-13"><a href="#cb24-13" tabindex="-1"></a><span class="co">#&gt; 3 259144.5 665711.6 -1.86347428 0.9998447 -4.251 55.864</span></span>
+<span id="cb24-14"><a href="#cb24-14" tabindex="-1"></a><span class="co">#&gt; 4 407468.8 287611.3  0.08725254 0.9996020 -1.890 52.486</span></span>
+<span id="cb24-15"><a href="#cb24-15" tabindex="-1"></a><span class="co">#&gt; 5 359217.8 172997.6 -0.45910375 0.9996217 -2.587 51.454</span></span></code></pre></div>
+<div id="grid-references" class="section level3">
+<h3>Grid References</h3>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" tabindex="-1"></a><span class="co"># Get alphanumeric grid references</span></span>
+<span id="cb25-2"><a href="#cb25-2" tabindex="-1"></a><span class="fu">osgb_gridref</span>(britain, <span class="at">precision =</span> <span class="dv">3</span>)  <span class="co"># 100m precision</span></span>
+<span id="cb25-3"><a href="#cb25-3" tabindex="-1"></a><span class="co">#&gt; [1] &quot;TQ299803&quot; &quot;NT258739&quot; &quot;NS591657&quot; &quot;SP074876&quot; &quot;ST592729&quot;</span></span>
+<span id="cb25-4"><a href="#cb25-4" tabindex="-1"></a></span>
+<span id="cb25-5"><a href="#cb25-5" tabindex="-1"></a><span class="co"># Parse a grid reference</span></span>
+<span id="cb25-6"><a href="#cb25-6" tabindex="-1"></a><span class="fu">osgb_gridref_rev</span>(<span class="st">&quot;TQ308080&quot;</span>)</span>
+<span id="cb25-7"><a href="#cb25-7" tabindex="-1"></a><span class="co">#&gt;          lon      lat easting northing precision</span></span>
+<span id="cb25-8"><a href="#cb25-8" tabindex="-1"></a><span class="co">#&gt; 1 -0.1407134 50.85658  530850   108050         3</span></span></code></pre></div>
+</div>
+</div>
+<div id="projection-comparison" class="section level2">
+<h2>Projection Comparison</h2>
+<p>Different projections preserve different properties:</p>
+<table>
+<colgroup>
+<col width="36%" />
+<col width="33%" />
+<col width="30%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Projection</th>
+<th>Preserves</th>
+<th>Best For</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>UTM/UPS</td>
+<td>Shape (conformal)</td>
+<td>Global standard, topographic maps</td>
+</tr>
+<tr class="even">
+<td>Transverse Mercator</td>
+<td>Shape (conformal)</td>
+<td>Custom zone definitions</td>
+</tr>
+<tr class="odd">
+<td>LCC</td>
+<td>Shape (conformal)</td>
+<td>Mid-latitude regional maps</td>
+</tr>
+<tr class="even">
+<td>Albers Equal Area</td>
+<td>Area</td>
+<td>Thematic/statistical maps</td>
+</tr>
+<tr class="odd">
+<td>Polar Stereographic</td>
+<td>Shape (conformal)</td>
+<td>Polar regions</td>
+</tr>
+<tr class="even">
+<td>Azimuthal Equidistant</td>
+<td>Distance from center</td>
+<td>Showing distances from a point</td>
+</tr>
+<tr class="odd">
+<td>Cassini-Soldner</td>
+<td>Scale on central meridian</td>
+<td>Large-scale surveys</td>
+</tr>
+<tr class="even">
+<td>Gnomonic</td>
+<td>Great circles as straight lines</td>
+<td>Route planning</td>
+</tr>
+<tr class="odd">
+<td>OSGB</td>
+<td>Shape (conformal)</td>
+<td>British mapping</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="see-also" class="section level2">
+<h2>See Also</h2>
+<ul>
+<li><code>vignette(&quot;geodesics&quot;)</code> for distance and bearing
+calculations</li>
+<li><code>vignette(&quot;grid-reference-systems&quot;)</code> for MGRS, Geohash,
+etc.</li>
+<li><code>vignette(&quot;local-coordinates&quot;)</code> for Local Cartesian (ENU)
+and Geocentric</li>
+</ul>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

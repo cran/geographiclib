@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Introduction to geographiclib</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Introduction to geographiclib</h1>
+
+
+
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(geographiclib)</span></code></pre></div>
+<div id="contents" class="section level2">
+<h2>Contents</h2>
+<ul>
+<li><a href="#mgrs---military-grid-reference-system">MGRS - Military
+Grid Reference System</a></li>
+<li><a href="#utmups---universal-transverse-mercator">UTM/UPS -
+Universal Transverse Mercator</a></li>
+<li><a href="#geohash">Geohash</a></li>
+<li><a href="#gars---global-area-reference-system">GARS - Global Area
+Reference System</a></li>
+<li><a href="#georef---world-geographic-reference-system">Georef - World
+Geographic Reference System</a></li>
+<li><a href="#lambert-conformal-conic-projection">Lambert Conformal
+Conic Projection</a></li>
+<li><a href="#azimuthal-equidistant-projection">Azimuthal Equidistant
+Projection</a></li>
+<li><a href="#cassini-soldner-projection">Cassini-Soldner
+Projection</a></li>
+<li><a href="#gnomonic-projection">Gnomonic Projection</a></li>
+<li><a href="#osgb---ordnance-survey-national-grid">OSGB - Ordnance
+Survey National Grid</a></li>
+<li><a href="#local-cartesian-enu-coordinates">Local Cartesian (ENU)
+Coordinates</a></li>
+<li><a href="#geocentric-ecef-coordinates">Geocentric (ECEF)
+Coordinates</a></li>
+<li><a href="#wgs84-ellipsoid">WGS84 Ellipsoid</a></li>
+<li><a href="#geodesic-calculations">Geodesic Calculations</a></li>
+<li><a href="#rhumb-lines-loxodromes">Rhumb Lines (Loxodromes)</a></li>
+<li><a href="#polygon-area">Polygon Area</a></li>
+<li><a href="#polar-regions">Polar Regions</a></li>
+<li><a href="#performance">Performance</a></li>
+<li><a href="#further-reading">Further Reading</a></li>
+</ul>
+</div>
+<div id="mgrs---military-grid-reference-system-package-provides-r-bindings-to-the" class="section level2">
+<h2>MGRS - Military Grid Reference System package provides R bindings to
+the</h2>
+<p><a href="https://geographiclib.sourceforge.io/">GeographicLib</a> C++
+library for precise geodetic calculations. All functions are fully
+vectorized and return rich metadata.</p>
+</div>
+<div id="mgrs---military-grid-reference-system" class="section level2">
+<h2>MGRS - Military Grid Reference System</h2>
+<p>Convert geographic coordinates to MGRS codes and back:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="co"># Forward conversion</span></span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>(code <span class="ot">&lt;-</span> <span class="fu">mgrs_fwd</span>(<span class="fu">c</span>(<span class="fl">147.325</span>, <span class="sc">-</span><span class="fl">42.881</span>)))</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="co">#&gt; [1] &quot;55GEN2654152348&quot;</span></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="co"># Reverse returns rich metadata</span></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="fu">mgrs_rev</span>(code)</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="co">#&gt;       lon     lat        x       y zone northp precision convergence     scale</span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="co">#&gt; 1 147.325 -42.881 526541.5 5252348   55  FALSE         5  -0.2211584 0.9996087</span></span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a><span class="co">#&gt;   grid_zone square_100km        crs</span></span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a><span class="co">#&gt; 1       55G           EN EPSG:32755</span></span></code></pre></div>
+<p>Variable precision from 100km (0) to 1m (5):</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">mgrs_fwd</span>(<span class="fu">c</span>(<span class="fl">147.325</span>, <span class="sc">-</span><span class="fl">42.881</span>), <span class="at">precision =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">5</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="co">#&gt; [1] &quot;55GEN&quot;</span></span></code></pre></div>
+</div>
+<div id="utmups---universal-transverse-mercator" class="section level2">
+<h2>UTM/UPS - Universal Transverse Mercator</h2>
+<p>Direct access to UTM projections with automatic zone selection:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>pts <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="at">lon =</span> <span class="fu">c</span>(<span class="fl">147.325</span>, <span class="sc">-</span><span class="fl">74.006</span>, <span class="dv">0</span>), <span class="at">lat =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">42.881</span>, <span class="fl">40.7128</span>, <span class="dv">88</span>))</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="fu">utmups_fwd</span>(pts)</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="co">#&gt;           x       y zone northp convergence     scale     lon      lat</span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co">#&gt; 1  526541.3 5252349   55  FALSE  -0.2211566 0.9996087 147.325 -42.8810</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co">#&gt; 2  583959.4 4507351   18   TRUE   0.6483920 0.9996868 -74.006  40.7128</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="co">#&gt; 3 2000000.0 1777931    0   TRUE   0.0000000 0.9943028   0.000  88.0000</span></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="co">#&gt;          crs</span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="co">#&gt; 1 EPSG:32755</span></span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="co">#&gt; 2 EPSG:32618</span></span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="co">#&gt; 3 EPSG:32661</span></span></code></pre></div>
+<p>Reverse conversion requires zone and hemisphere:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>utm <span class="ot">&lt;-</span> <span class="fu">utmups_fwd</span>(<span class="fu">c</span>(<span class="fl">147.325</span>, <span class="sc">-</span><span class="fl">42.881</span>))</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="fu">utmups_rev</span>(utm<span class="sc">$</span>x, utm<span class="sc">$</span>y, utm<span class="sc">$</span>zone, utm<span class="sc">$</span>northp)</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="co">#&gt;       lon     lat        x       y zone northp convergence     scale        crs</span></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="co">#&gt; 1 147.325 -42.881 526541.3 5252349   55  FALSE  -0.2211566 0.9996087 EPSG:32755</span></span></code></pre></div>
+</div>
+<div id="geohash" class="section level2">
+<h2>Geohash</h2>
+<p>Encode locations as compact strings with hierarchical precision:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="co"># Default length 12 (~19mm precision)</span></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>(gh <span class="ot">&lt;-</span> <span class="fu">geohash_fwd</span>(<span class="fu">c</span>(<span class="fl">147.325</span>, <span class="sc">-</span><span class="fl">42.881</span>)))</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="co">#&gt; [1] &quot;r22u03yb164p&quot;</span></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="co"># Truncation preserves containment</span></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="fu">substr</span>(gh, <span class="dv">1</span>, <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">6</span>, <span class="dv">8</span>))</span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="co">#&gt; [1] &quot;r22u&quot;</span></span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a></span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a><span class="co"># Reverse shows resolution</span></span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a><span class="fu">geohash_rev</span>(gh)</span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a><span class="co">#&gt;       lon     lat len lat_resolution lon_resolution</span></span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a><span class="co">#&gt; 1 147.325 -42.881  12   1.676381e-07   3.352761e-07</span></span></code></pre></div>
+<p>Resolution table for different lengths:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">geohash_resolution</span>(<span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">6</span>, <span class="dv">8</span>, <span class="dv">10</span>, <span class="dv">12</span>))</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="co">#&gt;   len lat_resolution lon_resolution</span></span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="co">#&gt; 1   4   1.757812e-01   3.515625e-01</span></span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="co">#&gt; 2   6   5.493164e-03   1.098633e-02</span></span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="co">#&gt; 3   8   1.716614e-04   3.433228e-04</span></span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a><span class="co">#&gt; 4  10   5.364418e-06   1.072884e-05</span></span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a><span class="co">#&gt; 5  12   1.676381e-07   3.352761e-07</span></span></code></pre></div>
+</div>
+<div id="gars---global-area-reference-system" class="section level2">
+<h2>GARS - Global Area Reference System</h2>
+<p>Military grid system with 3 precision levels:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="fu">gars_fwd</span>(<span class="fu">c</span>(<span class="sc">-</span><span class="dv">74</span>, <span class="fl">40.7</span>), <span class="at">precision =</span> <span class="dv">0</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="co">#&gt; [1] &quot;213LX&quot;</span></span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="fu">gars_fwd</span>(<span class="fu">c</span>(<span class="sc">-</span><span class="dv">74</span>, <span class="fl">40.7</span>), <span class="at">precision =</span> <span class="dv">1</span>)</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="co">#&gt; [1] &quot;213LX3&quot;</span></span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="fu">gars_fwd</span>(<span class="fu">c</span>(<span class="sc">-</span><span class="dv">74</span>, <span class="fl">40.7</span>), <span class="at">precision =</span> <span class="dv">2</span>)</span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="co">#&gt; [1] &quot;213LX31&quot;</span></span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a></span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="fu">gars_rev</span>(<span class="st">&quot;213LR29&quot;</span>)</span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a><span class="co">#&gt;         lon      lat precision lat_resolution lon_resolution</span></span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a><span class="co">#&gt; 1 -73.54167 37.79167         2     0.08333333     0.08333333</span></span></code></pre></div>
+</div>
+<div id="georef---world-geographic-reference-system" class="section level2">
+<h2>Georef - World Geographic Reference System</h2>
+<p>Aviation-oriented grid system:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="fu">georef_fwd</span>(<span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.1</span>, <span class="fl">51.5</span>), <span class="at">precision =</span> <span class="dv">0</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="co">#&gt; [1] &quot;MKQG&quot;</span></span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="fu">georef_fwd</span>(<span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.1</span>, <span class="fl">51.5</span>), <span class="at">precision =</span> <span class="dv">1</span>)</span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="co">#&gt; [1] &quot;MKQG5430&quot;</span></span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a><span class="fu">georef_fwd</span>(<span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.1</span>, <span class="fl">51.5</span>), <span class="at">precision =</span> <span class="dv">2</span>)</span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a><span class="co">#&gt; [1] &quot;MKQG5430&quot;</span></span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a></span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a><span class="fu">georef_rev</span>(<span class="st">&quot;GJPJ3230&quot;</span>)</span>
+<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a><span class="co">#&gt;         lon      lat precision lat_resolution lon_resolution</span></span>
+<span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a><span class="co">#&gt; 1 -76.45833 38.50833         2    0.001666667    0.001666667</span></span></code></pre></div>
+</div>
+<div id="lambert-conformal-conic-projection" class="section level2">
+<h2>Lambert Conformal Conic Projection</h2>
+<p>The LCC projection is widely used for aeronautical charts and
+regional coordinate systems:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="co"># Single standard parallel (tangent cone)</span></span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>pts <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="at">lon =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">100</span>, <span class="sc">-</span><span class="dv">99</span>, <span class="sc">-</span><span class="dv">98</span>), <span class="at">lat =</span> <span class="fu">c</span>(<span class="dv">40</span>, <span class="dv">41</span>, <span class="dv">42</span>))</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="fu">lcc_fwd</span>(pts, <span class="at">lon0 =</span> <span class="sc">-</span><span class="dv">100</span>, <span class="at">stdlat =</span> <span class="dv">40</span>)</span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a><span class="co">#&gt;           x        y convergence    scale  lon lat</span></span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a><span class="co">#&gt; 1      0.00      0.0   0.0000000 1.000000 -100  40</span></span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a><span class="co">#&gt; 2  84146.25 111521.9   0.6427876 1.000152  -99  41</span></span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a><span class="co">#&gt; 3 165789.24 224013.2   1.2855752 1.000613  -98  42</span></span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a></span>
+<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a><span class="co"># Two standard parallels (secant cone)</span></span>
+<span id="cb10-10"><a href="#cb10-10" tabindex="-1"></a><span class="fu">lcc_fwd</span>(pts, <span class="at">lon0 =</span> <span class="sc">-</span><span class="dv">96</span>, <span class="at">stdlat1 =</span> <span class="dv">33</span>, <span class="at">stdlat2 =</span> <span class="dv">45</span>)</span>
+<span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a><span class="co">#&gt;           x        y convergence     scale  lon lat</span></span>
+<span id="cb10-12"><a href="#cb10-12" tabindex="-1"></a><span class="co">#&gt; 1 -339643.8 108321.8   -2.521985 0.9946660 -100  40</span></span>
+<span id="cb10-13"><a href="#cb10-13" tabindex="-1"></a><span class="co">#&gt; 2 -251122.5 215464.1   -1.891489 0.9950973  -99  41</span></span>
+<span id="cb10-14"><a href="#cb10-14" tabindex="-1"></a><span class="co">#&gt; 3 -164998.9 323691.8   -1.260993 0.9958400  -98  42</span></span></code></pre></div>
+</div>
+<div id="azimuthal-equidistant-projection" class="section level2">
+<h2>Azimuthal Equidistant Projection</h2>
+<p>Project relative to any center point - preserves distances from
+center:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>pts <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="at">lon =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">74</span>, <span class="fl">139.7</span>, <span class="fl">151.2</span>), <span class="at">lat =</span> <span class="fu">c</span>(<span class="fl">40.7</span>, <span class="fl">35.7</span>, <span class="sc">-</span><span class="fl">33.9</span>))</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>result <span class="ot">&lt;-</span> <span class="fu">azeq_fwd</span>(pts, <span class="at">lon0 =</span> <span class="sc">-</span><span class="fl">0.1</span>, <span class="at">lat0 =</span> <span class="fl">51.5</span>)</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a>result</span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a><span class="co">#&gt;          x       y       azi     scale   lon   lat lon0 lat0</span></span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a><span class="co">#&gt; 1 -5302905 1761511 -128.7635 0.8770643 -74.0  40.7 -0.1 51.5</span></span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a><span class="co">#&gt; 2  5029432 8155050  156.2494 0.6652729 139.7  35.7 -0.1 51.5</span></span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a><span class="co">#&gt; 3 14783025 8374075  139.2137 0.1711044 151.2 -33.9 -0.1 51.5</span></span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a></span>
+<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a><span class="co"># Distance from London = sqrt(x^2 + y^2)</span></span>
+<span id="cb11-10"><a href="#cb11-10" tabindex="-1"></a><span class="fu">sqrt</span>(result<span class="sc">$</span>x<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> result<span class="sc">$</span>y<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> <span class="dv">1000</span></span>
+<span id="cb11-11"><a href="#cb11-11" tabindex="-1"></a><span class="co">#&gt; [1]  5587.820  9581.233 16990.084</span></span></code></pre></div>
+</div>
+<div id="cassini-soldner-projection" class="section level2">
+<h2>Cassini-Soldner Projection</h2>
+<p>Historical projection used for large-scale topographic mapping:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>pts <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="at">lon =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">100</span>, <span class="sc">-</span><span class="dv">99</span>, <span class="sc">-</span><span class="dv">101</span>), <span class="at">lat =</span> <span class="fu">c</span>(<span class="dv">40</span>, <span class="dv">41</span>, <span class="dv">39</span>))</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a><span class="fu">cassini_fwd</span>(pts, <span class="at">lon0 =</span> <span class="sc">-</span><span class="dv">100</span>, <span class="at">lat0 =</span> <span class="dv">40</span>)</span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a><span class="co">#&gt;           x             y      azi        rk  lon lat</span></span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a><span class="co">#&gt; 1      0.00  7.069289e-10 90.00000 1.0000000 -100  40</span></span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a><span class="co">#&gt; 2  84133.35  1.115260e+05 90.65610 0.9999129  -99  41</span></span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a><span class="co">#&gt; 3 -86624.66 -1.105493e+05 89.37064 0.9999076 -101  39</span></span></code></pre></div>
+</div>
+<div id="gnomonic-projection" class="section level2">
+<h2>Gnomonic Projection</h2>
+<p>Geodesics appear as straight lines - useful for great circle route
+planning:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="co"># Project relative to a center point</span></span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a><span class="fu">gnomonic_fwd</span>(<span class="fu">cbind</span>(<span class="at">lon =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">74</span>, <span class="fl">2.3</span>), <span class="at">lat =</span> <span class="fu">c</span>(<span class="fl">40.7</span>, <span class="fl">48.9</span>)), <span class="at">lon0 =</span> <span class="sc">-</span><span class="dv">37</span>, <span class="at">lat0 =</span> <span class="dv">46</span>)</span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a><span class="co">#&gt;          x         y        azi        rk   lon  lat</span></span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a><span class="co">#&gt; 1 -3276316  127487.1 -113.67126 0.8893703 -74.0 40.7</span></span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a><span class="co">#&gt; 2  2972069 1123467.3   98.77886 0.8951499   2.3 48.9</span></span></code></pre></div>
+</div>
+<div id="osgb---ordnance-survey-national-grid" class="section level2">
+<h2>OSGB - Ordnance Survey National Grid</h2>
+<p>Grid reference system for Great Britain (requires OSGB36 datum
+coordinates):</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="co"># Convert OSGB36 coordinates to grid</span></span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>london <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.127</span>, <span class="fl">51.507</span>)</span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a><span class="fu">osgb_fwd</span>(london)</span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a><span class="co">#&gt;    easting northing convergence     scale    lon    lat</span></span>
+<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a><span class="co">#&gt; 1 529972.5 180390.9    1.466171 0.9998087 -0.127 51.507</span></span>
+<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a></span>
+<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a><span class="co"># Get alphanumeric grid reference</span></span>
+<span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a><span class="fu">osgb_gridref</span>(london, <span class="at">precision =</span> <span class="dv">3</span>)  <span class="co"># 100m precision</span></span>
+<span id="cb14-9"><a href="#cb14-9" tabindex="-1"></a><span class="co">#&gt; [1] &quot;TQ299803&quot;</span></span>
+<span id="cb14-10"><a href="#cb14-10" tabindex="-1"></a></span>
+<span id="cb14-11"><a href="#cb14-11" tabindex="-1"></a><span class="co"># Parse a grid reference</span></span>
+<span id="cb14-12"><a href="#cb14-12" tabindex="-1"></a><span class="fu">osgb_gridref_rev</span>(<span class="st">&quot;TQ308080&quot;</span>)</span>
+<span id="cb14-13"><a href="#cb14-13" tabindex="-1"></a><span class="co">#&gt;          lon      lat easting northing precision</span></span>
+<span id="cb14-14"><a href="#cb14-14" tabindex="-1"></a><span class="co">#&gt; 1 -0.1407134 50.85658  530850   108050         3</span></span></code></pre></div>
+</div>
+<div id="local-cartesian-enu-coordinates" class="section level2">
+<h2>Local Cartesian (ENU) Coordinates</h2>
+<p>Convert to East-North-Up coordinates relative to a local origin:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="co"># Set up local system centered on London</span></span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a>pts <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="at">lon =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.1</span>, <span class="sc">-</span><span class="fl">0.2</span>, <span class="fl">0.0</span>), <span class="at">lat =</span> <span class="fu">c</span>(<span class="fl">51.5</span>, <span class="fl">51.6</span>, <span class="fl">51.4</span>))</span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a><span class="fu">localcartesian_fwd</span>(pts, <span class="at">lon0 =</span> <span class="sc">-</span><span class="fl">0.1</span>, <span class="at">lat0 =</span> <span class="fl">51.5</span>)</span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a><span class="co">#&gt;           x         y         z  lon  lat h</span></span>
+<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a><span class="co">#&gt; 1     0.000      0.00   0.00000 -0.1 51.5 0</span></span>
+<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a><span class="co">#&gt; 2 -6928.841  11130.61 -13.47326 -0.2 51.6 0</span></span>
+<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a><span class="co">#&gt; 3  6959.234 -11120.93 -13.48954  0.0 51.4 0</span></span></code></pre></div>
+</div>
+<div id="geocentric-ecef-coordinates" class="section level2">
+<h2>Geocentric (ECEF) Coordinates</h2>
+<p>Convert between geodetic and Earth-Centered Earth-Fixed
+coordinates:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a><span class="fu">geocentric_fwd</span>(<span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.1</span>, <span class="fl">51.5</span>))</span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a><span class="co">#&gt;         X         Y       Z  lon  lat h</span></span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a><span class="co">#&gt; 1 3978642 -6944.048 4968362 -0.1 51.5 0</span></span>
+<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a></span>
+<span id="cb16-5"><a href="#cb16-5" tabindex="-1"></a><span class="co"># With height</span></span>
+<span id="cb16-6"><a href="#cb16-6" tabindex="-1"></a><span class="fu">geocentric_fwd</span>(<span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.1</span>, <span class="fl">51.5</span>), <span class="at">h =</span> <span class="dv">1000</span>)</span>
+<span id="cb16-7"><a href="#cb16-7" tabindex="-1"></a><span class="co">#&gt;         X         Y       Z  lon  lat    h</span></span>
+<span id="cb16-8"><a href="#cb16-8" tabindex="-1"></a><span class="co">#&gt; 1 3979265 -6945.135 4969145 -0.1 51.5 1000</span></span></code></pre></div>
+</div>
+<div id="wgs84-ellipsoid" class="section level2">
+<h2>WGS84 Ellipsoid</h2>
+<p>Access ellipsoid parameters and derived quantities:</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a><span class="fu">ellipsoid_params</span>()</span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a><span class="co">#&gt; $a</span></span>
+<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a><span class="co">#&gt; [1] 6378137</span></span>
+<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb17-5"><a href="#cb17-5" tabindex="-1"></a><span class="co">#&gt; $f</span></span>
+<span id="cb17-6"><a href="#cb17-6" tabindex="-1"></a><span class="co">#&gt; [1] 0.003352811</span></span>
+<span id="cb17-7"><a href="#cb17-7" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb17-8"><a href="#cb17-8" tabindex="-1"></a><span class="co">#&gt; $b</span></span>
+<span id="cb17-9"><a href="#cb17-9" tabindex="-1"></a><span class="co">#&gt; [1] 6356752</span></span>
+<span id="cb17-10"><a href="#cb17-10" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb17-11"><a href="#cb17-11" tabindex="-1"></a><span class="co">#&gt; $e2</span></span>
+<span id="cb17-12"><a href="#cb17-12" tabindex="-1"></a><span class="co">#&gt; [1] 0.00669438</span></span>
+<span id="cb17-13"><a href="#cb17-13" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb17-14"><a href="#cb17-14" tabindex="-1"></a><span class="co">#&gt; $ep2</span></span>
+<span id="cb17-15"><a href="#cb17-15" tabindex="-1"></a><span class="co">#&gt; [1] 0.006739497</span></span>
+<span id="cb17-16"><a href="#cb17-16" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb17-17"><a href="#cb17-17" tabindex="-1"></a><span class="co">#&gt; $n</span></span>
+<span id="cb17-18"><a href="#cb17-18" tabindex="-1"></a><span class="co">#&gt; [1] 0.00167922</span></span>
+<span id="cb17-19"><a href="#cb17-19" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb17-20"><a href="#cb17-20" tabindex="-1"></a><span class="co">#&gt; $area</span></span>
+<span id="cb17-21"><a href="#cb17-21" tabindex="-1"></a><span class="co">#&gt; [1] 5.100656e+14</span></span>
+<span id="cb17-22"><a href="#cb17-22" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb17-23"><a href="#cb17-23" tabindex="-1"></a><span class="co">#&gt; $volume</span></span>
+<span id="cb17-24"><a href="#cb17-24" tabindex="-1"></a><span class="co">#&gt; [1] 1.083207e+21</span></span>
+<span id="cb17-25"><a href="#cb17-25" tabindex="-1"></a></span>
+<span id="cb17-26"><a href="#cb17-26" tabindex="-1"></a><span class="fu">ellipsoid_curvature</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">45</span>, <span class="dv">90</span>))</span>
+<span id="cb17-27"><a href="#cb17-27" tabindex="-1"></a><span class="co">#&gt;   lat meridional transverse</span></span>
+<span id="cb17-28"><a href="#cb17-28" tabindex="-1"></a><span class="co">#&gt; 1   0    6335439    6378137</span></span>
+<span id="cb17-29"><a href="#cb17-29" tabindex="-1"></a><span class="co">#&gt; 2  45    6367382    6388838</span></span>
+<span id="cb17-30"><a href="#cb17-30" tabindex="-1"></a><span class="co">#&gt; 3  90    6399594    6399594</span></span></code></pre></div>
+</div>
+<div id="geodesic-calculations" class="section level2">
+<h2>Geodesic Calculations</h2>
+<p>Solve geodesic problems on the WGS84 ellipsoid.</p>
+<div id="inverse-problem-distance-and-bearing-between-points" class="section level3">
+<h3>Inverse problem: distance and bearing between points</h3>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a><span class="co"># London to New York</span></span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a><span class="fu">geodesic_inverse</span>(<span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.1</span>, <span class="fl">51.5</span>), <span class="fu">c</span>(<span class="sc">-</span><span class="dv">74</span>, <span class="fl">40.7</span>))</span>
+<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a><span class="co">#&gt;   lon1 lat1 lon2 lat2     s12      azi1      azi2     m12       M12       M21</span></span>
+<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a><span class="co">#&gt; 1 -0.1 51.5  -74 40.7 5587820 -71.62462 -128.7635 4900877 0.6407216 0.6404073</span></span>
+<span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a><span class="co">#&gt;             S12</span></span>
+<span id="cb18-6"><a href="#cb18-6" tabindex="-1"></a><span class="co">#&gt; 1 -4.040644e+13</span></span></code></pre></div>
+</div>
+<div id="direct-problem-destination-from-start-bearing-and-distance" class="section level3">
+<h3>Direct problem: destination from start, bearing, and distance</h3>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a><span class="co"># 1000km east from London</span></span>
+<span id="cb19-2"><a href="#cb19-2" tabindex="-1"></a><span class="fu">geodesic_direct</span>(<span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.1</span>, <span class="fl">51.5</span>), <span class="at">azi =</span> <span class="dv">90</span>, <span class="at">s =</span> <span class="dv">1000000</span>)</span>
+<span id="cb19-3"><a href="#cb19-3" tabindex="-1"></a><span class="co">#&gt;   lon1 lat1 azi1   s12     lon2     lat2     azi2    m12       M12       M21</span></span>
+<span id="cb19-4"><a href="#cb19-4" tabindex="-1"></a><span class="co">#&gt; 1 -0.1 51.5   90 1e+06 14.12014 50.62607 101.0838 995914 0.9877522 0.9877514</span></span>
+<span id="cb19-5"><a href="#cb19-5" tabindex="-1"></a><span class="co">#&gt;            S12</span></span>
+<span id="cb19-6"><a href="#cb19-6" tabindex="-1"></a><span class="co">#&gt; 1 7.838198e+12</span></span></code></pre></div>
+</div>
+<div id="geodesic-paths" class="section level3">
+<h3>Geodesic paths</h3>
+<p>Generate points along the shortest path between two locations:</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a>path <span class="ot">&lt;-</span> <span class="fu">geodesic_path</span>(<span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.1</span>, <span class="fl">51.5</span>), <span class="fu">c</span>(<span class="sc">-</span><span class="dv">74</span>, <span class="fl">40.7</span>), <span class="at">n =</span> <span class="dv">5</span>)</span>
+<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a>path</span>
+<span id="cb20-3"><a href="#cb20-3" tabindex="-1"></a><span class="co">#&gt;         lon      lat        azi       s</span></span>
+<span id="cb20-4"><a href="#cb20-4" tabindex="-1"></a><span class="co">#&gt; 1  -0.10000 51.50000  -71.62462       0</span></span>
+<span id="cb20-5"><a href="#cb20-5" tabindex="-1"></a><span class="co">#&gt; 2 -20.47028 53.76472  -87.88020 1396955</span></span>
+<span id="cb20-6"><a href="#cb20-6" tabindex="-1"></a><span class="co">#&gt; 3 -41.26329 52.38360 -104.56966 2793910</span></span>
+<span id="cb20-7"><a href="#cb20-7" tabindex="-1"></a><span class="co">#&gt; 4 -59.44254 47.71610 -118.56584 4190865</span></span>
+<span id="cb20-8"><a href="#cb20-8" tabindex="-1"></a><span class="co">#&gt; 5 -74.00000 40.70000 -128.76352 5587820</span></span></code></pre></div>
+</div>
+<div id="distance-matrix" class="section level3">
+<h3>Distance matrix</h3>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" tabindex="-1"></a>cities <span class="ot">&lt;-</span> <span class="fu">cbind</span>(</span>
+<span id="cb21-2"><a href="#cb21-2" tabindex="-1"></a>  <span class="at">lon =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.1</span>, <span class="sc">-</span><span class="dv">74</span>, <span class="fl">139.7</span>, <span class="fl">151.2</span>),</span>
+<span id="cb21-3"><a href="#cb21-3" tabindex="-1"></a>  <span class="at">lat =</span> <span class="fu">c</span>(<span class="fl">51.5</span>, <span class="fl">40.7</span>, <span class="fl">35.7</span>, <span class="sc">-</span><span class="fl">33.9</span>)</span>
+<span id="cb21-4"><a href="#cb21-4" tabindex="-1"></a>)</span>
+<span id="cb21-5"><a href="#cb21-5" tabindex="-1"></a><span class="fu">rownames</span>(cities) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;London&quot;</span>, <span class="st">&quot;NYC&quot;</span>, <span class="st">&quot;Tokyo&quot;</span>, <span class="st">&quot;Sydney&quot;</span>)</span>
+<span id="cb21-6"><a href="#cb21-6" tabindex="-1"></a></span>
+<span id="cb21-7"><a href="#cb21-7" tabindex="-1"></a><span class="co"># Distance matrix in km</span></span>
+<span id="cb21-8"><a href="#cb21-8" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">geodesic_distance_matrix</span>(cities) <span class="sc">/</span> <span class="dv">1000</span>)</span>
+<span id="cb21-9"><a href="#cb21-9" tabindex="-1"></a><span class="co">#&gt;       [,1]  [,2]  [,3]  [,4]</span></span>
+<span id="cb21-10"><a href="#cb21-10" tabindex="-1"></a><span class="co">#&gt; [1,]     0  5588  9581 16990</span></span>
+<span id="cb21-11"><a href="#cb21-11" tabindex="-1"></a><span class="co">#&gt; [2,]  5588     0 10873 15991</span></span>
+<span id="cb21-12"><a href="#cb21-12" tabindex="-1"></a><span class="co">#&gt; [3,]  9581 10873     0  7797</span></span>
+<span id="cb21-13"><a href="#cb21-13" tabindex="-1"></a><span class="co">#&gt; [4,] 16990 15991  7797     0</span></span></code></pre></div>
+</div>
+</div>
+<div id="rhumb-lines-loxodromes" class="section level2">
+<h2>Rhumb Lines (Loxodromes)</h2>
+<p>Rhumb lines are paths of constant bearing. They are not the shortest
+path (geodesics are), but they maintain a constant compass heading -
+useful for navigation.</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" tabindex="-1"></a><span class="co"># Rhumb distance vs geodesic: London to New York</span></span>
+<span id="cb22-2"><a href="#cb22-2" tabindex="-1"></a><span class="fu">geodesic_inverse</span>(<span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.1</span>, <span class="fl">51.5</span>), <span class="fu">c</span>(<span class="sc">-</span><span class="dv">74</span>, <span class="fl">40.7</span>))<span class="sc">$</span>s12 <span class="sc">/</span> <span class="dv">1000</span>  <span class="co"># km</span></span>
+<span id="cb22-3"><a href="#cb22-3" tabindex="-1"></a><span class="co">#&gt; [1] 5587.82</span></span>
+<span id="cb22-4"><a href="#cb22-4" tabindex="-1"></a><span class="fu">rhumb_inverse</span>(<span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.1</span>, <span class="fl">51.5</span>), <span class="fu">c</span>(<span class="sc">-</span><span class="dv">74</span>, <span class="fl">40.7</span>))<span class="sc">$</span>s12 <span class="sc">/</span> <span class="dv">1000</span>     <span class="co"># km (longer!)</span></span>
+<span id="cb22-5"><a href="#cb22-5" tabindex="-1"></a><span class="co">#&gt; [1] 5812.568</span></span>
+<span id="cb22-6"><a href="#cb22-6" tabindex="-1"></a></span>
+<span id="cb22-7"><a href="#cb22-7" tabindex="-1"></a><span class="co"># Generate rhumb line path</span></span>
+<span id="cb22-8"><a href="#cb22-8" tabindex="-1"></a><span class="fu">rhumb_path</span>(<span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.1</span>, <span class="fl">51.5</span>), <span class="fu">c</span>(<span class="sc">-</span><span class="dv">74</span>, <span class="fl">40.7</span>), <span class="at">n =</span> <span class="dv">5</span>)</span>
+<span id="cb22-9"><a href="#cb22-9" tabindex="-1"></a><span class="co">#&gt; Warning in format.data.frame(if (omit) x[seq_len(n0), , drop = FALSE] else x, :</span></span>
+<span id="cb22-10"><a href="#cb22-10" tabindex="-1"></a><span class="co">#&gt; corrupt data frame: columns will be truncated or padded with NAs</span></span>
+<span id="cb22-11"><a href="#cb22-11" tabindex="-1"></a><span class="co">#&gt;         lon      lat       s     azi12</span></span>
+<span id="cb22-12"><a href="#cb22-12" tabindex="-1"></a><span class="co">#&gt; 1  -0.10000 51.50000       0 -101.9189</span></span>
+<span id="cb22-13"><a href="#cb22-13" tabindex="-1"></a><span class="co">#&gt; 2 -20.00072 48.80191 1453142      &lt;NA&gt;</span></span>
+<span id="cb22-14"><a href="#cb22-14" tabindex="-1"></a><span class="co">#&gt; 3 -38.86061 46.10255 2906284      &lt;NA&gt;</span></span>
+<span id="cb22-15"><a href="#cb22-15" tabindex="-1"></a><span class="co">#&gt; 4 -56.82095 43.40192 4359426      &lt;NA&gt;</span></span>
+<span id="cb22-16"><a href="#cb22-16" tabindex="-1"></a><span class="co">#&gt; 5 -74.00000 40.70000 5812568      &lt;NA&gt;</span></span></code></pre></div>
+<p>Key properties: east-west rhumb lines maintain constant latitude,
+north-south rhumb lines maintain constant longitude:</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" tabindex="-1"></a><span class="co"># Heading due east maintains latitude</span></span>
+<span id="cb23-2"><a href="#cb23-2" tabindex="-1"></a><span class="fu">rhumb_direct</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">45</span>), <span class="at">azi =</span> <span class="dv">90</span>, <span class="at">s =</span> <span class="dv">1000000</span>)</span>
+<span id="cb23-3"><a href="#cb23-3" tabindex="-1"></a><span class="co">#&gt;   lon1 lat1 azi12   s12     lon2 lat2          S12</span></span>
+<span id="cb23-4"><a href="#cb23-4" tabindex="-1"></a><span class="co">#&gt; 1    0   45    90 1e+06 12.68282   45 6.338984e+12</span></span></code></pre></div>
+</div>
+<div id="polygon-area" class="section level2">
+<h2>Polygon Area</h2>
+<p>Compute accurate polygon area and perimeter on the ellipsoid:</p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" tabindex="-1"></a><span class="co"># Triangle: London - New York - Sydney</span></span>
+<span id="cb24-2"><a href="#cb24-2" tabindex="-1"></a>triangle <span class="ot">&lt;-</span> <span class="fu">cbind</span>(</span>
+<span id="cb24-3"><a href="#cb24-3" tabindex="-1"></a>  <span class="at">lon =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.1</span>, <span class="sc">-</span><span class="dv">74</span>, <span class="fl">151.2</span>),</span>
+<span id="cb24-4"><a href="#cb24-4" tabindex="-1"></a>  <span class="at">lat =</span> <span class="fu">c</span>(<span class="fl">51.5</span>, <span class="fl">40.7</span>, <span class="sc">-</span><span class="fl">33.9</span>)</span>
+<span id="cb24-5"><a href="#cb24-5" tabindex="-1"></a>)</span>
+<span id="cb24-6"><a href="#cb24-6" tabindex="-1"></a>result <span class="ot">&lt;-</span> <span class="fu">polygon_area</span>(triangle)</span>
+<span id="cb24-7"><a href="#cb24-7" tabindex="-1"></a>result</span>
+<span id="cb24-8"><a href="#cb24-8" tabindex="-1"></a><span class="co">#&gt; $area</span></span>
+<span id="cb24-9"><a href="#cb24-9" tabindex="-1"></a><span class="co">#&gt; [1] -1.444896e+14</span></span>
+<span id="cb24-10"><a href="#cb24-10" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb24-11"><a href="#cb24-11" tabindex="-1"></a><span class="co">#&gt; $perimeter</span></span>
+<span id="cb24-12"><a href="#cb24-12" tabindex="-1"></a><span class="co">#&gt; [1] 38568531</span></span>
+<span id="cb24-13"><a href="#cb24-13" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb24-14"><a href="#cb24-14" tabindex="-1"></a><span class="co">#&gt; $n</span></span>
+<span id="cb24-15"><a href="#cb24-15" tabindex="-1"></a><span class="co">#&gt; [1] 3</span></span>
+<span id="cb24-16"><a href="#cb24-16" tabindex="-1"></a></span>
+<span id="cb24-17"><a href="#cb24-17" tabindex="-1"></a><span class="co"># Area in millions of km²</span></span>
+<span id="cb24-18"><a href="#cb24-18" tabindex="-1"></a><span class="fu">abs</span>(result<span class="sc">$</span>area) <span class="sc">/</span> <span class="fl">1e12</span></span>
+<span id="cb24-19"><a href="#cb24-19" tabindex="-1"></a><span class="co">#&gt; [1] 144.4896</span></span></code></pre></div>
+<p>Multiple polygons with the <code>id</code> argument:</p>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" tabindex="-1"></a>pts <span class="ot">&lt;-</span> <span class="fu">cbind</span>(</span>
+<span id="cb25-2"><a href="#cb25-2" tabindex="-1"></a>  <span class="at">lon =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">10</span>, <span class="dv">11</span>, <span class="dv">11</span>),</span>
+<span id="cb25-3"><a href="#cb25-3" tabindex="-1"></a>  <span class="at">lat =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>)</span>
+<span id="cb25-4"><a href="#cb25-4" tabindex="-1"></a>)</span>
+<span id="cb25-5"><a href="#cb25-5" tabindex="-1"></a><span class="fu">polygon_area</span>(pts, <span class="at">id =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">2</span>))</span>
+<span id="cb25-6"><a href="#cb25-6" tabindex="-1"></a><span class="co">#&gt;   id       area perimeter n</span></span>
+<span id="cb25-7"><a href="#cb25-7" tabindex="-1"></a><span class="co">#&gt; 1  1 6154854787  378793.4 3</span></span>
+<span id="cb25-8"><a href="#cb25-8" tabindex="-1"></a><span class="co">#&gt; 2  2 6154854787  378793.4 3</span></span></code></pre></div>
+</div>
+<div id="polar-regions" class="section level2">
+<h2>Polar Regions</h2>
+<p>All functions handle polar regions automatically using UPS (Universal
+Polar Stereographic) when appropriate:</p>
+<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" tabindex="-1"></a>polar <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">180</span>), <span class="fu">c</span>(<span class="dv">89</span>, <span class="sc">-</span><span class="dv">89</span>))</span>
+<span id="cb26-2"><a href="#cb26-2" tabindex="-1"></a></span>
+<span id="cb26-3"><a href="#cb26-3" tabindex="-1"></a><span class="co"># MGRS uses polar grid zones</span></span>
+<span id="cb26-4"><a href="#cb26-4" tabindex="-1"></a><span class="fu">mgrs_fwd</span>(polar)</span>
+<span id="cb26-5"><a href="#cb26-5" tabindex="-1"></a><span class="co">#&gt; [1] &quot;ZAF0000088973&quot; &quot;BAL0000088973&quot;</span></span>
+<span id="cb26-6"><a href="#cb26-6" tabindex="-1"></a></span>
+<span id="cb26-7"><a href="#cb26-7" tabindex="-1"></a><span class="co"># UTM/UPS shows zone 0 for polar</span></span>
+<span id="cb26-8"><a href="#cb26-8" tabindex="-1"></a><span class="fu">utmups_fwd</span>(polar)</span>
+<span id="cb26-9"><a href="#cb26-9" tabindex="-1"></a><span class="co">#&gt;       x       y zone northp convergence     scale lon lat        crs</span></span>
+<span id="cb26-10"><a href="#cb26-10" tabindex="-1"></a><span class="co">#&gt; 1 2e+06 1888973    0   TRUE           0 0.9940757   0  89 EPSG:32661</span></span>
+<span id="cb26-11"><a href="#cb26-11" tabindex="-1"></a><span class="co">#&gt; 2 2e+06 1888973    0  FALSE        -180 0.9940757 180 -89 EPSG:32761</span></span></code></pre></div>
+</div>
+<div id="performance" class="section level2">
+<h2>Performance</h2>
+<p>All functions are implemented in C++ and fully vectorized:</p>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" tabindex="-1"></a><span class="co"># 40,000+ points in milliseconds</span></span>
+<span id="cb27-2"><a href="#cb27-2" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="fu">runif</span>(<span class="dv">40000</span>, <span class="sc">-</span><span class="dv">180</span>, <span class="dv">180</span>), <span class="fu">runif</span>(<span class="dv">40000</span>, <span class="sc">-</span><span class="dv">80</span>, <span class="dv">80</span>))</span>
+<span id="cb27-3"><a href="#cb27-3" tabindex="-1"></a></span>
+<span id="cb27-4"><a href="#cb27-4" tabindex="-1"></a><span class="fu">system.time</span>(<span class="fu">mgrs_fwd</span>(x))</span>
+<span id="cb27-5"><a href="#cb27-5" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
+<span id="cb27-6"><a href="#cb27-6" tabindex="-1"></a><span class="co">#&gt;   0.034   0.000   0.035</span></span>
+<span id="cb27-7"><a href="#cb27-7" tabindex="-1"></a></span>
+<span id="cb27-8"><a href="#cb27-8" tabindex="-1"></a><span class="fu">system.time</span>(<span class="fu">geohash_fwd</span>(x))</span>
+<span id="cb27-9"><a href="#cb27-9" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
+<span id="cb27-10"><a href="#cb27-10" tabindex="-1"></a><span class="co">#&gt;   0.008   0.005   0.012</span></span>
+<span id="cb27-11"><a href="#cb27-11" tabindex="-1"></a></span>
+<span id="cb27-12"><a href="#cb27-12" tabindex="-1"></a><span class="fu">system.time</span>(<span class="fu">geodesic_distance_matrix</span>(x[<span class="dv">1</span><span class="sc">:</span><span class="dv">100</span>,]))</span>
+<span id="cb27-13"><a href="#cb27-13" tabindex="-1"></a><span class="co">#&gt;    user  system elapsed </span></span>
+<span id="cb27-14"><a href="#cb27-14" tabindex="-1"></a><span class="co">#&gt;   0.062   0.000   0.062</span></span></code></pre></div>
+</div>
+<div id="further-reading" class="section level2">
+<h2>Further Reading</h2>
+<ul>
+<li><a href="https://geographiclib.sourceforge.io/">GeographicLib
+documentation</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Military_Grid_Reference_System">MGRS
+on Wikipedia</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Geohash">Geohash on
+Wikipedia</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Geodesics_on_an_ellipsoid">Geodesics
+on an ellipsoid</a></li>
+</ul>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
