@@ -1,7 +1,7 @@
-f9d378c96dff84a1cf71384d8b3e0f9b *DESCRIPTION
+f601ae7f5a313c9775ffbacc42b39f05 *DESCRIPTION
 8504b06c26b5cc8a24b0798f66d0cb85 *LICENSE
 0d945ff5c3df2a1a474c046f82184c44 *NAMESPACE
-17caf3bba295bcb5e1b5a9e012332a34 *NEWS.md
+5f4d00a0f420229538bbc3c3607e5c5c *NEWS.md
 e59dce85355dda16a54985c6997ce536 *R/albers.R
 0eee264c094b1c04cdf717c504afe6b1 *R/azimuthaleq.R
 7b7e695bf6a45b4f6f754c39a47ba206 *R/cassini.R
@@ -37,7 +37,7 @@ c07e02f246a71d03f1952f57c93c7366 *inst/doc/geodesics.R
 769aff42aca2cde32810aa1c53f10ccd *inst/doc/geodesics.html
 fe576b5f5056fe63c4860694e10e1efd *inst/doc/geographiclib-overview.R
 5d0680889dd027e67bc7f8b25de56481 *inst/doc/geographiclib-overview.Rmd
-5c06158bf126dbdadc9a00cbfd8957e5 *inst/doc/geographiclib-overview.html
+d8b6495112e2494d1e6d13dd4ea4e5d6 *inst/doc/geographiclib-overview.html
 a29da7d5393c34a04507867c96ab6de4 *inst/doc/grid-reference-systems.R
 a885d911ee81080ba049214c394d14f0 *inst/doc/grid-reference-systems.Rmd
 060b40603f5880fa60ef2c99be8e0bab *inst/doc/grid-reference-systems.html
@@ -93,7 +93,7 @@ e8aa4ce4d97dcc8e3d942dfc36fe4a80 *src/000_mgrs_geographiclib.cpp
 450c7631528f78872ceaa372a7d36717 *src/000_nn_geographiclib.cpp
 ecac8d27a4a2cce31a9173b3cb8474cf *src/000_osgb_geographiclib.cpp
 c75d9c89ccb87052e02b03e659d911b0 *src/000_polarstereo_geographiclib.cpp
-aa3446f1b27b6570b63c102cfea86f7d *src/000_polygonarea_geographiclib.cpp
+8db8df15c9e37303888451de8b6bc817 *src/000_polygonarea_geographiclib.cpp
 885d10f3a618acd96cc0e7395ac2d779 *src/000_rhumb_geographiclib.cpp
 a70ef208ff15402439f71cad0b24e153 *src/000_tm_geographiclib.cpp
 a3a7a8f6613130bb9b9dfd913a97c41e *src/000_utm_ups.cpp
@@ -154,7 +154,7 @@ a273be2d3187f55e68ef7392c021ce03 *src/GeographicLib/PolygonArea.hpp
 e918712f3dd2cac0f30f5fb5d0a756c3 *src/GeographicLib/Rhumb.hpp
 fce5ae09f69d10145f722353296def24 *src/GeographicLib/TransverseMercator.hpp
 cdcc416ecb756f1168b3c5d12133a36d *src/GeographicLib/TransverseMercatorExact.hpp
-30fdad7b9ab5725cc9c2389495a31a55 *src/GeographicLib/Trigfun.hpp
+1670e22c103fbb4f729956fb9d3182e5 *src/GeographicLib/Trigfun.hpp
 7df71f626266963cbd028363dad76d5f *src/GeographicLib/UTMUPS.hpp
 2e642bfc3459399e3df59021b1bebee9 *src/GeographicLib/Utility.hpp
 96cea2b615ad741b071f844a2b6d9246 *src/Geohash.cpp
