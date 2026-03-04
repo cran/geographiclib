@@ -1,7 +1,7 @@
-f601ae7f5a313c9775ffbacc42b39f05 *DESCRIPTION
+c58a710c9a82cbd72d22c85e4c5772f9 *DESCRIPTION
 8504b06c26b5cc8a24b0798f66d0cb85 *LICENSE
 0d945ff5c3df2a1a474c046f82184c44 *NAMESPACE
-5f4d00a0f420229538bbc3c3607e5c5c *NEWS.md
+e921d3044b2a94759b2a24df0d330dc2 *NEWS.md
 e59dce85355dda16a54985c6997ce536 *R/albers.R
 0eee264c094b1c04cdf717c504afe6b1 *R/azimuthaleq.R
 7b7e695bf6a45b4f6f754c39a47ba206 *R/cassini.R
@@ -37,7 +37,7 @@ c07e02f246a71d03f1952f57c93c7366 *inst/doc/geodesics.R
 769aff42aca2cde32810aa1c53f10ccd *inst/doc/geodesics.html
 fe576b5f5056fe63c4860694e10e1efd *inst/doc/geographiclib-overview.R
 5d0680889dd027e67bc7f8b25de56481 *inst/doc/geographiclib-overview.Rmd
-d8b6495112e2494d1e6d13dd4ea4e5d6 *inst/doc/geographiclib-overview.html
+29fa8bda661a41048c1cafa816b6dc5d *inst/doc/geographiclib-overview.html
 a29da7d5393c34a04507867c96ab6de4 *inst/doc/grid-reference-systems.R
 a885d911ee81080ba049214c394d14f0 *inst/doc/grid-reference-systems.Rmd
 060b40603f5880fa60ef2c99be8e0bab *inst/doc/grid-reference-systems.html
@@ -181,7 +181,7 @@ b64faa17284258c98812d2f21e67a8b7 *src/kissfft.h
 8c080b3d4611fc0200a6ad9bcea8939c *tests/testthat.R
 a69b53843cccf799671b17e5111106ed *tests/testthat/test-albers.R
 f633530792a9a1c16a4324149148f810 *tests/testthat/test-azimuthaleq.R
-ea1ffa9218d47c50906c18091d908407 *tests/testthat/test-cassini.R
+029555ace72b754e9cd5b20e5ceb72bd *tests/testthat/test-cassini.R
 fa786e3e867d22cedc688089a13a0e79 *tests/testthat/test-dms.R
 7758084e617d0fcebfe7581fdf38209f *tests/testthat/test-ellipsoid.R
 7338ce787b14e8aa15f37e625148e7fb *tests/testthat/test-gars.R
